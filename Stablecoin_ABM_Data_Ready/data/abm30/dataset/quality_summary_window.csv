@@ -1,0 +1,11 @@
+dataset,series,hours,origin,count
+prices_hourly.csv,DAI,696,observed,696
+prices_hourly.csv,ETH,696,observed,696
+prices_hourly.csv,USDC,696,observed,696
+prices_hourly.csv,USDT,696,observed,696
+pool_state_hourly_3pool.csv,3pool,696,observed,696
+pool_state_hourly_usdc_usdt.csv,usdc_usdt,696,observed,696
+flows_hourly_3pool.csv,3pool,695,observed,695
+flows_hourly_usdc_usdt.csv,usdc_usdt,695,observed,695
+gas_hourly.csv,base_fee_origin,696,observed,696
+gas_hourly.csv,prio_used_origin,696,derived_stat,696

@@ -1,0 +1,12 @@
+dataset,series,hours,observed,derived_by_formula_or_accounting,missing,plan_or_cause
+pool_state_3pool,,696,696,0,0,thiếu → cần archive state HOẶC Transfer logs 30 ngày (dựng lại từ số dư neo); không có thì để trống
+pool_state_usdc_usdt,,696,696,0,0,thiếu → cần archive state HOẶC Transfer logs 30 ngày (dựng lại từ số dư neo); không có thì để trống
+prices,DAI,696,696,0,0,thiếu → giá chéo qua giá biên pool (nếu có reserves) → nội suy ≤6h (derived_interp); còn lại để trống
+prices,ETH,696,696,0,0,thiếu → giá chéo qua giá biên pool (nếu có reserves) → nội suy ≤6h (derived_interp); còn lại để trống
+prices,USDC,696,696,0,0,thiếu → giá chéo qua giá biên pool (nếu có reserves) → nội suy ≤6h (derived_interp); còn lại để trống
+prices,USDT,696,696,0,0,thiếu → giá chéo qua giá biên pool (nếu có reserves) → nội suy ≤6h (derived_interp); còn lại để trống
+flows_swaps_3pool,,695,695,0,0,swap: log RPC hoặc Curve Prices API (observed_api); LP: chỉ log RPC. KHÔNG thể suy ra bằng công thức
+flows_lp_3pool,,695,695,0,0,swap: log RPC hoặc Curve Prices API (observed_api); LP: chỉ log RPC. KHÔNG thể suy ra bằng công thức
+flows_swaps_usdc_usdt,,695,695,0,0,swap: log RPC hoặc Curve Prices API (observed_api); LP: chỉ log RPC. KHÔNG thể suy ra bằng công thức
+flows_lp_usdc_usdt,,695,695,0,0,swap: log RPC hoặc Curve Prices API (observed_api); LP: chỉ log RPC. KHÔNG thể suy ra bằng công thức
+gas,base_fee,696,696,0,0,base fee từ header block; priority fee cần eth_feeHistory lịch sử; thiếu → phí tính theo base fee và gắn cờ

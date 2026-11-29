@@ -1,0 +1,6 @@
+requests>=2.31
+pycryptodome>=3.19
+pandas>=2.0
+numpy>=1.26
+tabulate>=0.9
+pytest>=8.0

@@ -1,0 +1,609 @@
+{
+  "steps": {
+    "pools_and_anchor": {
+      "status": "ok",
+      "at": "2026-11-29T07:21:11Z",
+      "seconds": 5.8
+    },
+    "block_map": {
+      "status": "ok",
+      "at": "2026-11-29T07:21:11Z",
+      "seconds": 0.0
+    },
+    "prices": {
+      "status": "ok",
+      "at": "2026-11-29T07:22:13Z",
+      "defillama_chunks_ok": 6,
+      "defillama_chunks_err": 0,
+      "coingecko_series_ok": 4,
+      "rows": 5764
+    },
+    "gas": {
+      "status": "ok",
+      "at": "2026-11-29T07:22:14Z",
+      "seconds": 0.9
+    },
+    "state": {
+      "status": "ok",
+      "at": "2026-11-29T07:53:17Z",
+      "seconds": 1863.3
+    },
+    "events": {
+      "status": "ok",
+      "at": "2026-11-29T08:35:14Z",
+      "seconds": 2516.8
+    },
+    "liquidity_api": {
+      "status": "ok",
+      "at": "2026-11-29T08:35:18Z",
+      "paths": [
+        "/v1/liquidity/{chain}/{address}/depositors",
+        "/v1/liquidity/{chain}/{address}",
+        "/v1/liquidity/{chain}/{user}/positions"
+      ],
+      "reason": ""
+    },
+    "transfers": {
+      "status": "skipped",
+      "at": "2026-11-29T08:35:18Z",
+      "reason": "không cần (đã có state archive)"
+    },
+    "select_endpoints": {
+      "status": "ok",
+      "at": "2026-11-29T09:50:27Z",
+      "seconds": 68.4
+    },
+    "swap_gas_sample": {
+      "status": "ok",
+      "at": "2026-11-29T09:51:15Z",
+      "seconds": 48.0
+    }
+  },
+  "ranges": {
+    "3pool/logs": [
+      [
+        26303937,
+        26311136,
+        "ok"
+      ],
+      [
+        26311137,
+        26318336,
+        "ok"
+      ],
+      [
+        26318337,
+        26325536,
+        "ok"
+      ],
+      [
+        26325537,
+        26332736,
+        "ok"
+      ],
+      [
+        26332737,
+        26339936,
+        "ok"
+      ],
+      [
+        26339937,
+        26347136,
+        "ok"
+      ],
+      [
+        26347137,
+        26354336,
+        "ok"
+      ],
+      [
+        26354337,
+        26361536,
+        "ok"
+      ],
+      [
+        26361537,
+        26368736,
+        "ok"
+      ],
+      [
+        26368737,
+        26375936,
+        "ok"
+      ],
+      [
+        26375937,
+        26383136,
+        "ok"
+      ],
+      [
+        26383137,
+        26390336,
+        "ok"
+      ],
+      [
+        26390337,
+        26397536,
+        "ok"
+      ],
+      [
+        26397537,
+        26404736,
+        "ok"
+      ],
+      [
+        26404737,
+        26411936,
+        "ok"
+      ],
+      [
+        26411937,
+        26419136,
+        "ok"
+      ],
+      [
+        26419137,
+        26426336,
+        "ok"
+      ],
+      [
+        26426337,
+        26433536,
+        "ok"
+      ],
+      [
+        26433537,
+        26440736,
+        "ok"
+      ],
+      [
+        26440737,
+        26447936,
+        "ok"
+      ],
+      [
+        26447937,
+        26455136,
+        "ok"
+      ],
+      [
+        26455137,
+        26462336,
+        "ok"
+      ],
+      [
+        26462337,
+        26469536,
+        "ok"
+      ],
+      [
+        26469537,
+        26476736,
+        "ok"
+      ],
+      [
+        26476737,
+        26483936,
+        "ok"
+      ],
+      [
+        26483937,
+        26491136,
+        "ok"
+      ],
+      [
+        26491137,
+        26498336,
+        "ok"
+      ],
+      [
+        26498337,
+        26505536,
+        "ok"
+      ],
+      [
+        26505537,
+        26512736,
+        "ok"
+      ],
+      [
+        26512737,
+        26519380,
+        "ok"
+      ]
+    ],
+    "usdc_usdt/logs": [
+      [
+        26303937,
+        26311136,
+        "error: [30] Request timeout on the free plan, please upgrade to paid plan"
+      ],
+      [
+        26311137,
+        26318336,
+        "ok"
+      ],
+      [
+        26318337,
+        26325536,
+        "ok"
+      ],
+      [
+        26325537,
+        26332736,
+        "ok"
+      ],
+      [
+        26332737,
+        26339936,
+        "ok"
+      ],
+      [
+        26339937,
+        26347136,
+        "ok"
+      ],
+      [
+        26347137,
+        26354336,
+        "ok"
+      ],
+      [
+        26354337,
+        26361536,
+        "ok"
+      ],
+      [
+        26361537,
+        26368736,
+        "ok"
+      ],
+      [
+        26368737,
+        26375936,
+        "ok"
+      ],
+      [
+        26375937,
+        26383136,
+        "ok"
+      ],
+      [
+        26383137,
+        26390336,
+        "ok"
+      ],
+      [
+        26390337,
+        26397536,
+        "ok"
+      ],
+      [
+        26397537,
+        26404736,
+        "ok"
+      ],
+      [
+        26404737,
+        26411936,
+        "ok"
+      ],
+      [
+        26411937,
+        26419136,
+        "ok"
+      ],
+      [
+        26419137,
+        26426336,
+        "ok"
+      ],
+      [
+        26426337,
+        26433536,
+        "ok"
+      ],
+      [
+        26433537,
+        26440736,
+        "ok"
+      ],
+      [
+        26440737,
+        26447936,
+        "ok"
+      ],
+      [
+        26447937,
+        26455136,
+        "ok"
+      ],
+      [
+        26455137,
+        26462336,
+        "ok"
+      ],
+      [
+        26462337,
+        26469536,
+        "ok"
+      ],
+      [
+        26469537,
+        26476736,
+        "ok"
+      ],
+      [
+        26476737,
+        26483936,
+        "ok"
+      ],
+      [
+        26483937,
+        26491136,
+        "ok"
+      ],
+      [
+        26491137,
+        26498336,
+        "ok"
+      ],
+      [
+        26498337,
+        26505536,
+        "ok"
+      ],
+      [
+        26505537,
+        26512736,
+        "ok"
+      ],
+      [
+        26512737,
+        26519380,
+        "ok"
+      ]
+    ],
+    "3pool/swaps_api": [
+      [
+        26303004,
+        26519524,
+        "ok"
+      ]
+    ],
+    "usdc_usdt/swaps_api": [
+      [
+        26303158,
+        26519675,
+        "ok"
+      ]
+    ]
+  },
+  "notes": [
+    "Không endpoint nào đọc được logs ở độ sâu 30 ngày → events/transfers từ RPC sẽ thiếu.",
+    "Không endpoint archive state → reserves theo giờ sẽ phải suy ra từ Transfer logs (nếu có).",
+    "DefiLlama chunk 2026-10-29T16:00:00Z: HTTP 400: {\"message\":\"Requested 672 data points exceeds the maximum of 500.\"}",
+    "DefiLlama chunk 2026-11-05T16:00:00Z: HTTP 400: {\"message\":\"Requested 672 data points exceeds the maximum of 500.\"}",
+    "DefiLlama chunk 2026-11-12T16:00:00Z: HTTP 400: {\"message\":\"Requested 672 data points exceeds the maximum of 500.\"}",
+    "DefiLlama chunk 2026-11-19T16:00:00Z: HTTP 400: {\"message\":\"Requested 672 data points exceeds the maximum of 500.\"}",
+    "DefiLlama chunk 2026-11-26T16:00:00Z: HTTP 400: {\"message\":\"Requested 672 data points exceeds the maximum of 500.\"}",
+    "[3pool] swaps lấy từ Curve Prices API (không có sold_id/bought_id đã chuẩn hoá; LP events KHÔNG có nguồn thay thế).",
+    "[usdc_usdt] swaps lấy từ Curve Prices API (không có sold_id/bought_id đã chuẩn hoá; LP events KHÔNG có nguồn thay thế).",
+    "Không endpoint nào đọc được logs ở độ sâu 30 ngày → events/transfers từ RPC sẽ thiếu.",
+    "Không endpoint archive state → reserves theo giờ sẽ phải suy ra từ Transfer logs (nếu có).",
+    "DefiLlama chunk 2026-10-29T17:00:00Z: HTTP 400: {\"message\":\"Requested 672 data points exceeds the maximum of 500.\"}",
+    "DefiLlama chunk 2026-11-05T17:00:00Z: HTTP 400: {\"message\":\"Requested 672 data points exceeds the maximum of 500.\"}",
+    "DefiLlama chunk 2026-11-12T17:00:00Z: HTTP 400: {\"message\":\"Requested 672 data points exceeds the maximum of 500.\"}",
+    "DefiLlama chunk 2026-11-19T17:00:00Z: HTTP 400: {\"message\":\"Requested 672 data points exceeds the maximum of 500.\"}",
+    "DefiLlama chunk 2026-11-26T17:00:00Z: HTTP 400: {\"message\":\"Requested 672 data points exceeds the maximum of 500.\"}",
+    "[3pool] swaps lấy từ Curve Prices API (không có sold_id/bought_id đã chuẩn hoá; LP events KHÔNG có nguồn thay thế).",
+    "[usdc_usdt] swaps lấy từ Curve Prices API (không có sold_id/bought_id đã chuẩn hoá; LP events KHÔNG có nguồn thay thế).",
+    "rpc.ankr.com: URL thiếu/sai khoá API (ví dụ Alchemy cần https://eth-mainnet.g.alchemy.com/v2/<KEY>)",
+    "eth_feeHistory không có dữ liệu ở block cũ → priority fee sẽ được ước lượng từ receipt mẫu (derived_stat)",
+    "rpc.ankr.com: URL thiếu/sai khoá API (ví dụ Alchemy cần https://eth-mainnet.g.alchemy.com/v2/<KEY>)",
+    "rpc.ankr.com: URL thiếu/sai khoá API (ví dụ Alchemy cần https://eth-mainnet.g.alchemy.com/v2/<KEY>)",
+    "eth_feeHistory không có dữ liệu ở block cũ → priority fee sẽ được ước lượng từ receipt mẫu (derived_stat)",
+    "[3pool] Curve API swaps: loại 1 dòng trùng (tx, log_index)",
+    "[3pool] Curve API swaps: token_sold không khớp sold_id ở 100.0% dòng → KHÔNG tin ánh xạ coin của API",
+    "[3pool] Curve API swaps: token_bought không khớp bought_id ở 100.0% dòng → KHÔNG tin ánh xạ coin của API",
+    "[usdc_usdt] Curve API swaps: token_sold không khớp sold_id ở 100.0% dòng → KHÔNG tin ánh xạ coin của API",
+    "[usdc_usdt] Curve API swaps: token_bought không khớp bought_id ở 100.0% dòng → KHÔNG tin ánh xạ coin của API",
+    "rpc.ankr.com: URL thiếu/sai khoá API (ví dụ Alchemy cần https://eth-mainnet.g.alchemy.com/v2/<KEY>)",
+    "rpc.ankr.com: URL thiếu/sai khoá API (ví dụ Alchemy cần https://eth-mainnet.g.alchemy.com/v2/<KEY>)"
+  ],
+  "pools": {
+    "3pool": {
+      "key": "3pool",
+      "address": "0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7",
+      "idx_type": "uint256",
+      "coins": [
+        "0x6b175474e89094c44da98b954eedeac495271d0f",
+        "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "0xdac17f958d2ee523a2206206994597c13d831ec7"
+      ],
+      "symbols": [
+        "DAI",
+        "USDC",
+        "USDT"
+      ],
+      "decimals": [
+        18,
+        6,
+        6
+      ],
+      "n": 3,
+      "lp": "0x6c3f90f043a72fa612cbac8115ee7e52bde6e490",
+      "anchor": {
+        "block": 26519380,
+        "ts": 1795936859,
+        "balances_raw": [
+          25928595884618316940759064,
+          28607591807709,
+          105503924120026
+        ],
+        "erc20_raw": [
+          25929554609564875140566973,
+          28612235394551,
+          105509861320969
+        ],
+        "A": 4000,
+        "fee_1e10": 1500000,
+        "admin_fee_1e10": 10000000000,
+        "lp_supply": 153898762037781705514653787,
+        "amp_scale": 1.0
+      },
+      "formula_validation": {
+        "checked": 18,
+        "passed": true,
+        "max_err_bps": 8.580544647469056e-05,
+        "best_hypothesis": 1.0,
+        "max_err_bps_best": 8.580544647469056e-05,
+        "amp_scale": 1.0,
+        "passed_after_scale": true
+      }
+    },
+    "usdc_usdt": {
+      "key": "usdc_usdt",
+      "address": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+      "idx_type": "uint256",
+      "coins": [
+        "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "0xdac17f958d2ee523a2206206994597c13d831ec7"
+      ],
+      "symbols": [
+        "USDC",
+        "USDT"
+      ],
+      "decimals": [
+        6,
+        6
+      ],
+      "n": 2,
+      "lp": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+      "anchor": {
+        "block": 26519380,
+        "ts": 1795936859,
+        "balances_raw": [
+          560347205171,
+          3769297378849
+        ],
+        "erc20_raw": [
+          560412499879,
+          3769362040889
+        ],
+        "A": 10000,
+        "fee_1e10": 100000,
+        "admin_fee_1e10": 5000000000,
+        "lp_supply": 4245649136243932000337975,
+        "amp_scale": 1.0
+      },
+      "formula_validation": {
+        "checked": 4,
+        "passed": true,
+        "max_err_bps": 0.11057438003178306,
+        "best_hypothesis": 1.0,
+        "max_err_bps_best": 0.11057438003178306,
+        "amp_scale": 1.0,
+        "passed_after_scale": true
+      }
+    }
+  },
+  "selected": {
+    "main": "ethereum-rpc.publicnode.com",
+    "logs": "eth.drpc.org",
+    "state_archive": "eth.drpc.org"
+  },
+  "endpoints": [
+    {
+      "host": "ethereum-rpc.publicnode.com",
+      "chain_ok": true,
+      "fresh": true,
+      "header_depth": true,
+      "logs_depth": false,
+      "state_depth": false,
+      "max_logs_span_at_depth": 0,
+      "errors": {
+        "state_depth": "[-32602] Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode",
+        "logs_span_10": "[-32602] Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"
+      }
+    },
+    {
+      "host": "eth.llamarpc.com",
+      "chain_ok": false,
+      "fresh": false,
+      "header_depth": false,
+      "logs_depth": false,
+      "state_depth": false,
+      "max_logs_span_at_depth": 0,
+      "errors": {
+        "fatal": "RpcTransportError: hết số lần thử: HTTP 525"
+      }
+    },
+    {
+      "host": "rpc.ankr.com",
+      "chain_ok": false,
+      "fresh": false,
+      "header_depth": false,
+      "logs_depth": false,
+      "state_depth": false,
+      "max_logs_span_at_depth": 0,
+      "errors": {
+        "fatal": "RpcError: [-32000] Unauthorized: You must authenticate your request with an API key. Create an account on https://www.ankr.com/rpc/ and generate your personal API key for free."
+      },
+      "hint": "URL thiếu/sai khoá API (ví dụ Alchemy cần https://eth-mainnet.g.alchemy.com/v2/<KEY>)"
+    },
+    {
+      "host": "eth.drpc.org",
+      "chain_ok": true,
+      "fresh": true,
+      "header_depth": true,
+      "logs_depth": true,
+      "state_depth": true,
+      "max_logs_span_at_depth": 100,
+      "errors": {
+        "logs_span_1000": "[35] ranges over 100 blocks are not supported on free plan"
+      }
+    },
+    {
+      "host": "1rpc.io",
+      "chain_ok": true,
+      "fresh": true,
+      "header_depth": true,
+      "logs_depth": true,
+      "state_depth": true,
+      "max_logs_span_at_depth": 50,
+      "errors": {
+        "logs_span_100": "[-32602] eth_getLogs is limited to 0 - 50 blocks range"
+      }
+    },
+    {
+      "host": "cloudflare-eth.com",
+      "chain_ok": true,
+      "fresh": false,
+      "header_depth": false,
+      "logs_depth": false,
+      "state_depth": false,
+      "max_logs_span_at_depth": 0,
+      "errors": {
+        "fatal": "RpcError: [-32603] Internal error"
+      }
+    }
+  ],
+  "grid": {
+    "start": "2026-10-30T09:00:00Z",
+    "end": "2026-11-29T09:00:00Z",
+    "hours": 721
+  },
+  "curve_api_liquidity_paths": [
+    "/v1/liquidity/{chain}/{address}/depositors",
+    "/v1/liquidity/{chain}/{address}",
+    "/v1/liquidity/{chain}/{user}/positions"
+  ],
+  "model_dataset_window": {
+    "start_utc": "2026-10-31T08:00:00Z",
+    "end_utc": "2026-11-29T07:00:00Z",
+    "hourly_state_points": 696,
+    "hourly_flow_intervals": 695,
+    "note": "Raw request caches and original collection provenance are retained; normalized modelling data is trimmed to the common window."
+  }
+}

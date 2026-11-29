@@ -1,0 +1,97 @@
+{
+ "3pool": {
+  "key": "3pool",
+  "address": "0xbebc44782c7db0a1a60cb6fe97d0b483032ff1c7",
+  "idx_type": "uint256",
+  "coins": [
+   "0x6b175474e89094c44da98b954eedeac495271d0f",
+   "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  ],
+  "symbols": [
+   "DAI",
+   "USDC",
+   "USDT"
+  ],
+  "decimals": [
+   18,
+   6,
+   6
+  ],
+  "n": 3,
+  "lp": "0x6c3f90f043a72fa612cbac8115ee7e52bde6e490",
+  "anchor": {
+   "block": 26519380,
+   "ts": 1795936859,
+   "balances_raw": [
+    25928595884618316940759064,
+    28607591807709,
+    105503924120026
+   ],
+   "erc20_raw": [
+    25929554609564875140566973,
+    28612235394551,
+    105509861320969
+   ],
+   "A": 4000,
+   "fee_1e10": 1500000,
+   "admin_fee_1e10": 10000000000,
+   "lp_supply": 153898762037781705514653787,
+   "amp_scale": 1.0
+  },
+  "formula_validation": {
+   "checked": 18,
+   "passed": true,
+   "max_err_bps": 8.580544647469056e-05,
+   "best_hypothesis": 1.0,
+   "max_err_bps_best": 8.580544647469056e-05,
+   "amp_scale": 1.0,
+   "passed_after_scale": true
+  }
+ },
+ "usdc_usdt": {
+  "key": "usdc_usdt",
+  "address": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+  "idx_type": "uint256",
+  "coins": [
+   "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+   "0xdac17f958d2ee523a2206206994597c13d831ec7"
+  ],
+  "symbols": [
+   "USDC",
+   "USDT"
+  ],
+  "decimals": [
+   6,
+   6
+  ],
+  "n": 2,
+  "lp": "0x4f493b7de8aac7d55f71853688b1f7c8f0243c85",
+  "anchor": {
+   "block": 26519380,
+   "ts": 1795936859,
+   "balances_raw": [
+    560347205171,
+    3769297378849
+   ],
+   "erc20_raw": [
+    560412499879,
+    3769362040889
+   ],
+   "A": 10000,
+   "fee_1e10": 100000,
+   "admin_fee_1e10": 5000000000,
+   "lp_supply": 4245649136243932000337975,
+   "amp_scale": 1.0
+  },
+  "formula_validation": {
+   "checked": 4,
+   "passed": true,
+   "max_err_bps": 0.11057438003178306,
+   "best_hypothesis": 1.0,
+   "max_err_bps_best": 0.11057438003178306,
+   "amp_scale": 1.0,
+   "passed_after_scale": true
+  }
+ }
+}

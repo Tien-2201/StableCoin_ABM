@@ -1,0 +1,12 @@
+dataset,series,hours,observed,observed_api,derived_accounting,derived_formula,derived_interp,derived_stat,assumed_locf,missing
+pool_state_3pool,,696,696,0.0,0.0,0.0,0.0,0.0,0.0,0
+pool_state_usdc_usdt,,696,696,0.0,0.0,0.0,0.0,0.0,0.0,0
+prices,DAI,696,696,0.0,0.0,0.0,0.0,0.0,0.0,0
+prices,ETH,696,696,0.0,0.0,0.0,0.0,0.0,0.0,0
+prices,USDC,696,696,0.0,0.0,0.0,0.0,0.0,0.0,0
+prices,USDT,696,696,0.0,0.0,0.0,0.0,0.0,0.0,0
+flows_swaps_3pool,,695,695,0.0,0.0,0.0,0.0,0.0,0.0,0
+flows_lp_3pool,,695,695,0.0,0.0,0.0,0.0,0.0,0.0,0
+flows_swaps_usdc_usdt,,695,695,0.0,0.0,0.0,0.0,0.0,0.0,0
+flows_lp_usdc_usdt,,695,695,0.0,0.0,0.0,0.0,0.0,0.0,0
+gas,base_fee,696,696,0.0,0.0,0.0,0.0,0.0,0.0,0
