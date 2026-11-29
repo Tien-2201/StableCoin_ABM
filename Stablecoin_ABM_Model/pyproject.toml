@@ -1,0 +1,6 @@
+[project]
+name = "stablecoin-abm-model"
+version = "0.1.0"
+description = "Data-grounded Curve 3pool capital-flow and contagion ABM"
+requires-python = ">=3.13"
+dynamic = ["dependencies"]
