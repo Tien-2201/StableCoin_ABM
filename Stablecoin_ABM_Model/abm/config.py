@@ -16,9 +16,9 @@ class Config:
     enable_confidence: bool = True
     enable_external_market: bool = True
     seed: int = 42
-    holders: int = 60
-    lps: int = 12
-    arbitrageurs: int = 4
+    holders: int = 1200
+    lps: int = 240
+    arbitrageurs: int = 60
     holder_wealth_ratio: float = 0.20
     lp_cash_ratio: float = 0.05
     arb_capital_ratio: float = 0.02
@@ -31,15 +31,7 @@ class Config:
     recovery_hours: int = 6
     prior_holder_activity: float = 0.10
     prior_order_size_ratio: float = 0.0001
-    confidence_holder_weight: float = 0.03
-    confidence_lp_weight: float = 0.015
-    confidence_depeg_scale: float = 0.05
-    confidence_inventory_scale: float = 0.25
-    confidence_settlement_scale_hours: float = 24.0
-    confidence_price_weight: float = 0.4
-    confidence_inventory_weight: float = 0.3
-    confidence_liquidity_weight: float = 0.2
-    confidence_external_weight: float = 0.1
+    confidence_half_life_hours: float = 6.0
     external_volume_ratio: float = 0.02
     external_impact_bps: float = 20.0
 
@@ -63,13 +55,9 @@ class Config:
                 raise ValueError(f"{key} must be nonnegative")
         if not 0 <= self.lp_withdraw_speed < 1:
             raise ValueError("lp_withdraw_speed must be in [0, 1)")
-        if min(self.confidence_depeg_scale, self.confidence_inventory_scale, self.confidence_settlement_scale_hours) <= 0:
-            raise ValueError("Confidence normalization scales must be positive")
-        weights = [self.confidence_price_weight, self.confidence_inventory_weight,
-                   self.confidence_liquidity_weight, self.confidence_external_weight]
-        if min(weights) < 0 or not math.isclose(sum(weights), 1., abs_tol=1e-12):
-            raise ValueError("Nonnegative confidence weights must sum to 1")
-        for key in ("confidence_holder_weight", "confidence_lp_weight", "external_volume_ratio", "external_impact_bps"):
+        if self.confidence_half_life_hours <= 0:
+            raise ValueError("Trust half-life must be positive")
+        for key in ("external_volume_ratio", "external_impact_bps"):
             if getattr(self, key) < 0:
                 raise ValueError(f"{key} must be nonnegative")
         if Path(self.runtime_dir).resolve().is_relative_to(Path(self.data_dir).resolve()):

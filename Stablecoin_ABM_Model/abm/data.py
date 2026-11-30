@@ -125,7 +125,7 @@ def calibrate(dataset, cfg):
         initial = dataset.states.iloc[0]
         size = float(initial[[f"bal_{t}" for t in TOKENS]].sum()) * cfg.prior_order_size_ratio
         return dict(order_size_tokens=size, holder_activity=cfg.prior_holder_activity,
-                    hourly_fee_yield=size * cfg.holders * cfg.prior_holder_activity * initial.fee_rate /
+                    hourly_fee_yield=size * 60 * cfg.prior_holder_activity * initial.fee_rate /
                                      float(initial[[f"bal_{t}" for t in TOKENS]].sum()),
                     calibration_hours=0, calibration_end=None, status="ESTIMATED",
                     method="Explicit initial-state priors; no pre-window observations and no future flows used")

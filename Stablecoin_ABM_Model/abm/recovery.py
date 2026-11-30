@@ -14,7 +14,7 @@ from .catalog import scenario_label
 from . import TOKENS
 
 HORIZON = 240
-PROTOCOL = "gradual_depeg240_v4"
+PROTOCOL = "trust_memory240_v6"
 
 
 def json_text(value):
@@ -165,7 +165,7 @@ def study(dataset, cfg, scenarios, repetitions=3, progress=None):
     for path in sorted(Path(__file__).parent.glob("*.py")) + [cfg.data_dir / "abm_data/stableswap.py"]:
         code.update(path.name.encode() + path.read_bytes())
     metadata = dict(protocol=PROTOCOL, config=asdict(cfg), scenarios=[asdict(s) for s in scenarios],
-        scenario_parameters_status="ESTIMATED", confidence_status="CALCULATED_STRESS_PROXY" if cfg.enable_confidence else "DISABLED",
+        scenario_parameters_status="ESTIMATED", confidence_status="EXTERNAL_DISCOUNT_MEMORY" if cfg.enable_confidence else "DISABLED",
         seeds=list(range(cfg.seed, cfg.seed + repetitions)), repetitions=repetitions, points=HORIZON+1, intervals=HORIZON,
         data_window=dict(start=str(used.iloc[0]), end=str(used.iloc[-1])),
         input_sha256=hashlib.sha256("\n".join(f.to_csv(index=False) for f in inputs).encode()).hexdigest(),

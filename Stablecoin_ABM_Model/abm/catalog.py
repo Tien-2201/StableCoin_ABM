@@ -12,7 +12,7 @@ def scenario_label(name):
 
 # key -> readable label, unit, explanation. Percentages stored as fractions in engine.
 METRICS = {
-    "confidence": ("Niềm tin tính toán theo coin · C", "[0;1]", "Chỉ số tổng hợp lệch peg, tỷ trọng token dư thừa, mất thanh khoản và khả năng giao dịch ngoài; có độ trễ. Chung một công thức cho ba mức sốc; không gán trước C theo kịch bản, không phải tâm lý quan sát hay xác suất vỡ nợ."),
+    "confidence": ("Niềm tin tính toán theo coin · C", "[0;1]", "Ký ức về tỷ lệ giá tham chiếu trên giá lịch sử của mỗi coin. C thấp thể hiện chiết khấu kéo dài trong kịch bản."),
     "external_capacity_usd": ("Hạn mức giao dịch ngoài", "USD/giờ", "Ngân sách turnover chung của cả nhóm arbitrage; cộng cả chân mua và bán. Không phải khối lượng một chiều."),
     "arb_pending_usd": ("Vốn chờ thanh toán", "USD", "Khoản phải thu từ lệnh bán ngoài đã khớp, chưa về tiền; không được dùng lại trước giờ đáo hạn."),
     "arb_gap_reduction_bps": ("Giảm chênh giá do arbitrage", "bps/giờ", "Chênh giá lớn nhất với giá ngoài ngay trước trừ ngay sau nhóm arbitrage. Dương là thu hẹp, âm là tăng. Không phải tác động cân bằng dài hạn."),
@@ -35,10 +35,10 @@ METRICS = {
 PARAMETERS = [
     ("Shock pool price", "Giá USDC mục tiêu cuối giai đoạn tăng sốc (USD)", "Giờ 0 lấy giá gốc. Lượng bán qua StableSwap tăng áp lực trong các giờ đầu; sau giai đoạn này giá diễn biến theo các tác tử."),
     ("LP run", "Rút đồng loạt (%)", "Phần cổ phần mỗi LP rút đúng một lần tại giờ bắt đầu sốc. Sau đó LP vẫn có thể tự rút thêm."),
-    ("Confidence", "Chỉ số niềm tin tính toán [0;1]", "Bắt đầu từ 1 cho cả ba coin. Mỗi giờ tính mục tiêu từ giá, tồn kho, thanh khoản và điều kiện ngoài trước quyết định tác tử; không có kịch bản niềm tin riêng."),
+    ("Confidence", "Chỉ số niềm tin tính toán [0;1]", "Bắt đầu từ 1. Holder và LP dùng mức lớn hơn giữa độ lệch peg hiện tại và phần chiết khấu ghi nhớ 1 − C."),
     ("Arb multiplier", "Hệ số arbitrage (×)", "Nhân trần cỡ lệnh; ×3 không bảo đảm khối lượng hay lợi nhuận tăng đúng ba lần."),
-    ("Duration", "Thời gian điều kiện bất lợi", "Trong thời gian này hạn chế thị trường và độ trễ được duy trì. Sau đó venue bình thường trở lại; niềm tin vẫn tính từ trạng thái pool, không đặt lại giá hoặc niềm tin."),
-    ("Confidence recovery", "Hằng số thời gian niềm tin", "Mặc định 24 giờ: sau 24 giờ khép khoảng 63% chênh lệch với mục tiêu nếu không có tác động giá mới; không phải bắt buộc giá phục hồi sau 24 giờ."),
+    ("Duration", "Thời gian điều kiện bất lợi", "Trong thời gian này hạn chế thị trường và độ trễ được duy trì. Sau đó các hạn chế giảm và chỉ số niềm tin tiếp tục cập nhật mỗi giờ."),
+    ("Confidence half-life", "Bán rã niềm tin", "Mặc định 6 giờ. Khi mục tiêu đứng yên, chênh lệch giữa niềm tin và mục tiêu giảm một nửa sau mỗi 6 giờ."),
     ("External access", "Khả năng tiếp cận thị trường ngoài", "Nhân hạn mức turnover theo giờ; 0 là không khớp arbitrage với venue ngoài, không phải tuyên bố mọi sàn đều ngừng giao dịch."),
     ("Settlement", "Độ trễ tiền về · giờ", "Lệnh bán đã khớp nhưng tiền bị giữ đến hạn. Không giả lập đầy đủ đổi trả với tổ chức phát hành."),
     ("Seed", "Hạt giống ngẫu nhiên", "Cùng seed và cấu hình tái lập cùng kết quả; tăng số lần lặp để khảo sát biến động."),

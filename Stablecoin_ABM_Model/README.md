@@ -9,6 +9,12 @@ Từ thư mục mô hình, trong PowerShell:
 ```
 Nếu chưa có môi trường, tạo bằng `py -3.13 -m venv .venv`. Giữ thư mục dữ liệu Stablecoin_ABM_Data_Ready cùng cấp. Streamlit từ 1.67, mặc định localhost:8501.
 
+## Cơ cấu tác tử
+
+Mặc định có **1.200 Holder, 240 LP và 60 Arbitrageur**. Mỗi nhóm chia thành nhỏ, trung và whale. Tổng nguồn lực của mỗi nhóm vẫn lấy theo quy mô pool ban đầu. Các tầng lần lượt nắm **20%, 30% và 50%** tổng nguồn lực của nhóm, gồm số dư ví Holder, cổ phần và ví LP, hoặc vốn USD của Arbitrageur. Số tác tử được cấu hình trong `config.toml`.
+
+Log swap 3pool cho thấy khoảng 5% địa chỉ giao dịch đứng đầu chiếm xấp xỉ 92% lượng token đầu vào. Địa chỉ có thể là hợp đồng gom lệnh và khối lượng giao dịch khác với số dư nắm giữ. Mô hình dùng mức phân bổ 50% cho nhóm whale như một giả định thận trọng, áp dụng cho cả ba vai trò. File `metadata.json` ghi cơ cấu vốn ban đầu và `transactions.csv` ghi tầng của tác tử để đối chiếu kết quả.
+
 ## Ba kịch bản duy nhất
 | Mức | Mục tiêu USDC giờ 6 (USD) | LP rút theo kịch bản | Chiết khấu ngoài USDC / DAI | Hạn mức ngoài còn | Chờ tiền | Mốc hỗ trợ |
 |---|---:|---:|---:|---:|---:|---:|
@@ -19,10 +25,9 @@ Nếu chưa có môi trường, tạo bằng `py -3.13 -m venv .venv`. Giữ th�
 Giờ 0 dùng giá và số dư gốc. Trong 6 giờ đầu, LP rút theo từng bước và mô hình tính lượng bán bổ sung để đưa USDC gần mục tiêu. Nếu giao dịch trong giờ đã đẩy giá xuống thấp hơn mốc đó, giá được giữ theo kết quả giao dịch. Chiết khấu ngoài tăng trong 6 giờ đầu và giảm một nửa mỗi 8 giờ sau mốc hỗ trợ.
 
 ## Niềm tin là chỉ số trong mô hình
-Không có kịch bản niềm tin riêng hoặc giá trị niềm tin gán trước cho từng mức. Cả ba mức bắt đầu C=1, dùng chung công thức và trọng số:
-`target = 1 − 0,4×căng thẳng peg − 0,3×tồn kho dư thừa − 0,2×suy giảm thanh khoản − 0,1×hạn chế giao dịch ngoài`.
+Niềm tin C là ký ức về chiết khấu của từng coin so với giá lịch sử. C bắt đầu từ 1, cập nhật trước khi tác tử hành động mỗi giờ và tiến về `clip(giá_tham_chiếu/giá_lịch_sử, 0, 1)`. Hệ số cập nhật là `1 − 2^(−1/h)`, với `h = 6 giờ` mặc định cho cả chiều giảm và hồi phục. Đây là giả định cần kiểm tra độ nhạy.
 
-Các thành phần chuẩn hóa về [0;1] và được tính trước quyết định mỗi giờ. C giảm nhanh hơn khi rủi ro tăng và hồi phục chậm hơn khi điều kiện cải thiện. Đây là chỉ số đại diện do mô hình tính. C, target và các thành phần được lưu trong `hourly.csv` để kiểm tra.
+Holder và LP dùng `max(|giá_pool − 1|, 1 − C)` cho phần rủi ro giá. Xác suất giao dịch và quy mô lệnh Holder vẫn dựa trên lệch peg, vốn và thanh khoản. Arbitrage dựa trên lợi nhuận, vốn khả dụng, gas, hạn mức và tiền chờ. Các cột stress về giá, tồn kho, thanh khoản và thị trường ngoài trong `hourly.csv` phục vụ chẩn đoán; công thức C chỉ dùng tỷ lệ giá tham chiếu.
 
 ## Sử dụng
 1. Chọn Nhẹ/Vừa/Cú sốc mạnh cho USDC và hai cơ chế, bấm **Chạy mô hình**. Đổi lựa chọn không tự chạy.
@@ -45,6 +50,6 @@ Báo giá pool là giá biên quy đổi qua thị trường ngoài. Khi pool m�
 .venv\Scripts\python.exe -X utf8 -m abm --scenarios severe --no-confidence --no-external-market
 .venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v
 ```
-CLI mặc định moderate, --steps chỉ nhận 240. Cùng engine Study/run với UI. Manifest có tham số, cờ, seed và fingerprint code/dữ liệu. Protocol hiện tại là gradual_depeg240_v4.
+CLI mặc định moderate, --steps chỉ nhận 240. Cùng engine Study/run với UI. Manifest có tham số, cờ, seed và fingerprint code/dữ liệu. Protocol hiện tại là trust_memory240_v6.
 
 Nhãn dữ liệu gồm REAL (quan sát mới), CACHED (quan sát đã lưu), ESTIMATED (giả định) và SIMULATED (kết quả mô hình). Cache/API dùng collector gốc và giữ cache hợp lệ khi cập nhật lỗi.

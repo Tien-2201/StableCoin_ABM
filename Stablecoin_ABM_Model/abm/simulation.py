@@ -4,7 +4,7 @@ import math
 import numpy as np
 import pandas as pd
 from . import TOKENS
-from .agents import Holder, LiquidityProvider, Arbitrageur
+from .agents import Holder, LiquidityProvider, Arbitrageur, population_weights
 from .data import calibrate
 from .stable_swap import Pool, original_formula
 from .metrics import imbalance, summarize
@@ -58,11 +58,17 @@ def run(dataset, cfg, scenario):
     opening_market = scenario.market_prices(initial_prices, 0)
     initial_tvl = float(balances @ initial_prices)
     initial_supply, initial_imb = pool.supply, imbalance(balances)
-    holders = [Holder(np.full(3, balances.sum() * cfg.holder_wealth_ratio / cfg.holders / 3),
-                      cfg.risk_aversion * rng.uniform(0.5, 1.5)) for _ in range(cfg.holders)]
-    lps = [LiquidityProvider(balances * cfg.lp_cash_ratio / cfg.lps, pool.supply / cfg.lps,
-                             cfg.lp_risk_threshold * rng.uniform(0.6, 1.4)) for _ in range(cfg.lps)]
-    arbs = [Arbitrageur(initial_tvl * cfg.arb_capital_ratio / cfg.arbitrageurs) for _ in range(cfg.arbitrageurs)]
+    holder_weights, lp_weights, arb_weights = (
+        population_weights(count) for count in (cfg.holders, cfg.lps, cfg.arbitrageurs))
+    holder_scale = 60 if cfg.start_index == 0 else cfg.holders
+    holders = [Holder(np.full(3, balances.sum() * cfg.holder_wealth_ratio * weight / 3),
+                      cfg.risk_aversion * rng.uniform(0.5, 1.5), order_scale=holder_scale * weight)
+               for _, weight in holder_weights]
+    lps = [LiquidityProvider(balances * cfg.lp_cash_ratio * weight, pool.supply * weight,
+                             cfg.lp_risk_threshold * rng.uniform(0.6, 1.4), deposit_scale=12 * weight)
+           for _, weight in lp_weights]
+    arbs = [Arbitrageur(initial_tvl * cfg.arb_capital_ratio * weight, order_scale=4 * weight)
+            for _, weight in arb_weights]
     initial_arb_capital = sum(a.cash_usd for a in arbs)
     cumulative_arb_profit = 0.
     confidence = np.ones(3)
@@ -89,7 +95,7 @@ def run(dataset, cfg, scenario):
             cumulative_burn += old_shares - lp.shares
             initial_withdrawals += float(amounts @ historical[0])
             events.append(dict(step=-1, elapsed_hours=0., ts_utc=times[0], kind="lp_withdraw", agent_id=f"LP-{idx}",
-                               amount_usd=float(amounts @ historical[0]), status="SIMULATED",
+                               amount_usd=float(amounts @ historical[0]), status="SIMULATED", agent_tier=lp_weights[idx][0],
                                **{f"amount_{t}": float(amounts[k]) for k, t in enumerate(TOKENS)}))
     for event in initial_sell_shock(pool, opening_market, scenario.token, 0. if gradual else sell_budget,
                                     pre_shock_price=initial_prices[scenario.token]):
@@ -103,7 +109,8 @@ def run(dataset, cfg, scenario):
     initial_quotes = initial_prices.copy() if gradual or not (scenario.lp_run or sell_budget) else pool_usd_prices(pool, opening_market)
     initial_components = confidence_components(initial_quotes, pool.balances, balances, initial_prices, cfg,
         scenario.external_access if cfg.enable_external_market and not gradual else 1.,
-        scenario.settlement_hours if cfg.enable_external_market and not gradual else 0)
+        scenario.settlement_hours if cfg.enable_external_market and not gradual else 0,
+        historical=initial_prices, reference=opening_market)
     initial_snapshot = dict(step=-1, elapsed_hours=0., ts_utc=times[0], pool_tvl_usd=float(pool.balances @ opening_market),
         net_capital_flow_usd=cumulative_flow, cumulative_net_flow_usd=cumulative_flow, pool_imbalance=imbalance(pool.balances),
         liquidity_depletion=1 - float(pool.balances @ initial_prices) / initial_tvl,
@@ -139,7 +146,7 @@ def run(dataset, cfg, scenario):
         step_events, withdrawals, deposits, fees = [], 0.0, 0.0, 0.0
         burned = 0.0
 
-        def lp_event(kind, amounts, agent_id):
+        def lp_event(kind, amounts, idx):
             nonlocal withdrawals, deposits
             # Use the same historical marks as the observed LP flow comparison.
             value = float(amounts @ historical[step])
@@ -148,7 +155,7 @@ def run(dataset, cfg, scenario):
             else:
                 deposits += value
             event = dict(step=step, elapsed_hours=float(price_index), ts_utc=times[step + 1], status="SIMULATED", kind=kind,
-                         agent_id=agent_id, amount_usd=value)
+                         agent_id=f"LP-{idx}", agent_tier=lp_weights[idx][0], amount_usd=value)
             event.update({f"amount_{t}": float(amounts[k]) for k, t in enumerate(TOKENS)})
             events.append(event)
 
@@ -158,17 +165,19 @@ def run(dataset, cfg, scenario):
                 old_shares = lp.shares
                 amounts = lp.withdraw(pool, fraction)
                 burned += old_shares - lp.shares
-                lp_event("lp_withdraw", amounts, f"LP-{idx}")
+                lp_event("lp_withdraw", amounts, idx)
         decision_prices = pool_usd_prices(pool, prices)
         components = confidence_components(decision_prices, pool.balances, balances, initial_prices, cfg,
-                                           access if cfg.enable_external_market else 1., delay)
+                                           access if cfg.enable_external_market else 1., delay,
+                                           historical=historical[price_index], reference=prices)
         if cfg.enable_confidence:
-            confidence = update_confidence(confidence, components["target"], scenario)
+            confidence = update_confidence(confidence, components["target"], cfg.confidence_half_life_hours)
         for idx in rng.permutation(len(holders)):
             event = holders[idx].act(pool, decision_prices, previous, rng, calibration, cfg, scenario, step, confidence,
                                      market_prices=prices)
             if event:
                 event["agent_id"] = f"H-{idx}"
+                event["agent_tier"] = holder_weights[idx][0]
                 step_events.append(event)
         lp_prices = pool_usd_prices(pool, prices)
         for idx in rng.permutation(len(lps)):
@@ -177,7 +186,7 @@ def run(dataset, cfg, scenario):
             if decision:
                 kind, amounts = decision
                 burned += max(0, old_shares - lps[idx].shares)
-                lp_event(kind, amounts, f"LP-{idx}")
+                lp_event(kind, amounts, idx)
         multiplier = scenario.arb_multiplier
         pre_arb_gap = float(np.abs(pool_usd_prices(pool, prices) / prices - 1).max())
         for idx in rng.permutation(len(arbs)):
@@ -187,6 +196,7 @@ def run(dataset, cfg, scenario):
                 external_tokens[event["i"]] -= event["dx"]
                 external_tokens[event["j"]] += event["dy"]
                 event["agent_id"] = f"A-{idx}"
+                event["agent_tier"] = arb_weights[idx][0]
                 step_events.append(event)
         if gradual and price_index <= scenario.ramp_hours:
             fraction = price_index / scenario.ramp_hours
@@ -269,12 +279,18 @@ def run(dataset, cfg, scenario):
                     initial_state_status=initial.status,
                     input_price_status_counts=dataset.prices.loc[dataset.prices.ts_utc.isin(times), "status"].value_counts().to_dict(),
                     initial_agent_endowments_status="ESTIMATED", result_status="SIMULATED")
-    metadata.update(scenario_parameters_status="ESTIMATED", confidence_status="CALCULATED_STRESS_PROXY" if cfg.enable_confidence else "DISABLED",
+    metadata["agent_population"] = {
+        role: {tier: dict(count=sum(label == tier for label, _ in weights),
+                          capital_share=math.fsum(weight for label, weight in weights if label == tier))
+               for tier in dict.fromkeys(label for label, _ in weights)}
+        for role, weights in (("holder", holder_weights), ("lp", lp_weights), ("arbitrageur", arb_weights))
+    }
+    metadata.update(scenario_parameters_status="ESTIMATED", confidence_status="EXTERNAL_DISCOUNT_MEMORY" if cfg.enable_confidence else "DISABLED",
         initial_sell_budget_usd=sell_budget,
         initial_sell_executed_usd=sum(e["input_at_pre_shock_usd"] for e in events if e["kind"] == "initial_shock"),
         opening_pool_price_usd=float(initial_quotes[scenario.token]),
-        confidence_definition="Calculated confidence proxy for holding/trading inside this pool; not observed sentiment or default probability. Initial C=1 for every coin and severity.",
-        confidence_formula="target=1-weight_price*peg_stress-weight_inventory*excess_inventory_stress-weight_liquidity*fixed_price_liquidity_loss-weight_external*external_stress; weights from config, normalized signals exported hourly, exponential memory",
+        confidence_definition="Memory of the scenario reference discount by token. Initial C=1; not a measured belief, default probability or issuer redemption price.",
+        confidence_formula="target=clip(reference/historical,0,1); C+= (target-C)*(1-2^(-1/half_life_hours)); Holder and LP use max(spot peg risk,1-C). Other confidence_*_stress columns are diagnostics only.",
         external_execution=("Shared hourly buy+sell turnover capacity, increasing execution costs, matched sales with delayed USD settlement; no issuer redemption model."
                             if cfg.enable_external_market else "Idealized external venue: unlimited execution at scenario market prices, no external impact or settlement delay; pool fee, gas and finite agent capital retained."),
         mechanisms=dict(confidence=cfg.enable_confidence, restricted_external_market=cfg.enable_external_market))

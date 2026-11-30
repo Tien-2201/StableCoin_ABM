@@ -21,7 +21,7 @@ with st.form("scenario_form"):
     with a:
         confidence_on = st.checkbox("Bật cơ chế niềm tin", value=base.enable_confidence,
             key="confidence_enabled", persist_state="session",
-            help="Tính niềm tin từ giá, tồn kho, thanh khoản và khả năng giao dịch; chung một công thức cho cả ba mức. Không có kịch bản niềm tin riêng.")
+            help="Holder và LP ghi nhớ chiết khấu thị trường của từng coin. Ký ức chỉ tác động khi rủi ro ghi nhớ cao hơn mức đã phản ánh trong giá pool.")
     with b:
         market_on = st.checkbox("Giới hạn thị trường ngoài", value=base.enable_external_market,
             key="market_enabled", persist_state="session",

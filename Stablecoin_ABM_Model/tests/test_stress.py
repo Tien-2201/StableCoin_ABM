@@ -5,7 +5,7 @@ import pandas as pd
 from abm.config import load_config
 from abm.data import load_data
 from abm.scenarios import Scenario, presets
-from abm.confidence import confidence_components, update_confidence
+from abm.confidence import assessed_peg_risk, confidence_components, update_confidence
 from abm.external_market import ExternalMarket
 from abm.agents import Holder, LiquidityProvider, Arbitrageur
 from abm.stable_swap import Pool, original_formula
@@ -22,33 +22,29 @@ class StressMechanismTests(unittest.TestCase):
     def pool(self):
         return Pool([1e6] * 3, 4000, .00015, original_formula(self.cfg.data_dir))
 
-    def test_confidence_has_memory_and_support_does_not_reset_it(self):
-        case = Scenario()
-        c = np.array([1., .4, 1.])
-        after = update_confidence(c, np.ones(3), case)
-        self.assertGreater(after[1], .4)
-        self.assertLess(after[1], .5)
-        for step in range(13, 100):
-            after = update_confidence(after, np.ones(3), case)
-        self.assertGreater(after[1], .98)
-
-    def test_price_feedback_is_bounded_and_coin_specific(self):
-        b = np.ones(3)*1e6
-        signals = confidence_components(np.array([1., .8, 1.]), b, b, np.ones(3), self.cfg)
-        c = update_confidence(np.ones(3), signals["target"], Scenario())
-        self.assertLess(c[1], 1)
-        np.testing.assert_array_equal(c[[0, 2]], [1., 1.])
+    def test_confidence_has_symmetric_bounded_memory(self):
+        neutral = np.ones(3)
+        stressed = np.array([1., .8, 1.])
+        c = neutral
+        for _ in range(6):
+            c = update_confidence(c, stressed, 6)
+        np.testing.assert_allclose(c, [1., .9, 1.])
+        for _ in range(6):
+            c = update_confidence(c, neutral, 6)
+        np.testing.assert_allclose(c, [1., .95, 1.])
         self.assertTrue(((c >= 0) & (c <= 1)).all())
 
-    def test_confidence_is_calculated_from_inventory_even_without_depeg(self):
+    def test_pool_and_execution_stress_are_diagnostics_not_additional_trust_penalties(self):
         initial = np.ones(3)*1e6
-        balances = np.array([.9, 1.2, .9])*1e6
-        s = confidence_components(np.ones(3), balances, initial, np.ones(3), self.cfg, access=.5, delay=12)
-        # Same TVL, USDC share rises by 6.67pp; normalized inventory=.2667.
-        # Price contributes 0, external contributes .05, inventory contributes .08.
-        np.testing.assert_allclose(s["target"], [.95, .87, .95])
-        self.assertEqual(s["liquidity"], 0.)
-        self.assertTrue((s["peg"] == 0).all())
+        balances = np.array([.6, 1.2, .6])*1e6
+        signals = confidence_components(np.array([1., .8, 1.]), balances, initial, np.ones(3), self.cfg,
+                                        access=.5, delay=12, historical=np.ones(3), reference=np.ones(3))
+        np.testing.assert_array_equal(signals["target"], np.ones(3))
+        self.assertGreater(signals["liquidity"], 0)
+        self.assertGreater(signals["inventory"][1], 0)
+        self.assertGreater(signals["peg"][1], 0)
+        self.assertGreater(signals["external"], 0)
+        np.testing.assert_allclose(assessed_peg_risk(np.array([.09, .02]), np.array([.95, .94])), [.09, .06])
 
     def test_initial_confidence_is_identical_for_every_severity_and_signals_are_auditable(self):
         cfg = replace(self.cfg, holders=12, lps=4, arbitrageurs=2, steps=12)
@@ -66,7 +62,7 @@ class StressMechanismTests(unittest.TestCase):
             self.assertGreater(peak_price, case.shock_pool_price - .01)
             np.testing.assert_array_equal(h[[f"confidence_{c}" for c in ("DAI", "USDC", "USDT")]].iloc[0], np.ones(3))
             for c in ("DAI", "USDC", "USDT"):
-                expected = 1 - cfg.confidence_price_weight*h[f"confidence_peg_stress_{c}"] - cfg.confidence_inventory_weight*h[f"confidence_inventory_stress_{c}"] - cfg.confidence_liquidity_weight*h.confidence_liquidity_stress - cfg.confidence_external_weight*h.confidence_external_stress
+                expected = h[f"market_{c}"] / h[f"historical_{c}"]
                 np.testing.assert_allclose(h[f"confidence_target_{c}"], np.clip(expected, 0, 1), atol=1e-12)
             self.assertTrue((h.filter(regex="^confidence_target_").to_numpy() <= 1).all())
 
@@ -136,11 +132,11 @@ class StressMechanismTests(unittest.TestCase):
         self.assertGreater(levels[0].external_access, levels[1].external_access)
         self.assertGreater(levels[1].external_access, levels[2].external_access)
         self.assertNotIn("confidence_loss", Scenario.__dataclass_fields__)
-        self.assertEqual(len({s.confidence_recovery_hours for s in levels}), 1)
+        self.assertEqual(self.cfg.confidence_half_life_hours, 6.)
 
     def test_longer_adverse_news_has_no_effect_before_the_timelines_diverge(self):
         cfg = replace(self.cfg, holders=12, lps=4, arbitrageurs=2, steps=36)
-        case = Scenario(sell_ratio=.2, external_access=.1, settlement_hours=8, duration=12)
+        case = Scenario(sell_ratio=.2, market_discount=.03, external_access=.1, settlement_hours=8, duration=12)
         short = run(self.data, cfg, case)
         long = run(self.data, cfg, replace(case, duration=72))
         pd.testing.assert_frame_equal(short.hourly.iloc[:13], long.hourly.iloc[:13])
@@ -156,8 +152,11 @@ class StressMechanismTests(unittest.TestCase):
         self.assertEqual(blocked.hourly.arb_pending_usd.max(), 0.)
 
     def test_invalid_parameters_rejected(self):
-        for kwargs in (dict(external_access=-.1), dict(settlement_hours=-1), dict(sell_ratio=1.), dict(confidence_recovery_hours=0)):
+        for kwargs in (dict(external_access=-.1), dict(settlement_hours=-1), dict(sell_ratio=1.)):
             with self.assertRaises(ValueError): Scenario(**kwargs)
+
+        with self.assertRaises(ValueError):
+            replace(self.cfg, confidence_half_life_hours=0)
 
     def test_disabled_mechanisms_remove_all_related_effects(self):
         cfg = replace(self.cfg, holders=12, lps=4, arbitrageurs=2, steps=48,

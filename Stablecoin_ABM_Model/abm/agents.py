@@ -2,24 +2,36 @@
 from dataclasses import dataclass, field
 import numpy as np
 from .external_market import ExternalMarket
+from .confidence import assessed_peg_risk
+
+
+def population_weights(count):
+    """Synthetic tiers. Capital fractions sum to one for each agent role."""
+    if count < 3:
+        return [("medium", 1 / count)] * count
+    whales = max(1, round(count * .05))
+    medium = max(1, round(count * .20))
+    small = count - whales - medium
+    return ([("small", .20 / small)] * small
+            + [("medium", .30 / medium)] * medium
+            + [("whale", .50 / whales)] * whales)
 
 
 @dataclass
 class Holder:
     wallet: np.ndarray
     risk_aversion: float
+    order_scale: float = 1.
 
     def act(self, pool, prices, previous, rng, calibration, cfg, scenario, step, confidence=None, *, market_prices=None):
         # Expected short-term utility: momentum minus peg risk and pool inventory risk.
         peg_risk = np.abs(prices - 1)
         shares = pool.balances / pool.balances.sum()
-        utility = np.log(prices / previous) - self.risk_aversion * (peg_risk + 0.02 * np.maximum(shares - 1 / 3, 0))
-        confidence = np.ones(3) if confidence is None else confidence
-        utility -= self.risk_aversion * cfg.confidence_holder_weight * (1 - confidence)
+        risk = assessed_peg_risk(peg_risk, confidence)
+        utility = np.log(prices / previous) - self.risk_aversion * (risk + 0.02 * np.maximum(shares - 1 / 3, 0))
         # Always draw the same random variates to preserve paired-seed comparisons.
         draw, jitter, size_draw = rng.random(), rng.normal(0, 0.0003, 3), rng.lognormal(0, 0.5)
-        distrust = float((1 - confidence).max())
-        probability = min(1.0, calibration["holder_activity"] + float(peg_risk.max()) * 5 + .5 * distrust)
+        probability = min(1.0, calibration["holder_activity"] + float(peg_risk.max()) * 5)
         if draw > probability:
             return None
         destination = int(np.argmax(utility + jitter))
@@ -27,7 +39,8 @@ class Holder:
         source = int(np.argmin(owned))
         if source == destination or not np.isfinite(owned[source]):
             return None
-        dx = min(self.wallet[source] * 0.2, calibration["order_size_tokens"] * size_draw * (1 + float(peg_risk.max()) * 20 + 3 * distrust), pool.balances[source] * 0.01)
+        nominal_size = calibration["order_size_tokens"] * self.order_scale * size_draw
+        dx = min(self.wallet[source] * 0.2, nominal_size * (1 + float(peg_risk.max()) * 20), pool.balances[source] * 0.01)
         if dx <= 1e-6:
             return None
         if market_prices is not None:
@@ -47,6 +60,7 @@ class LiquidityProvider:
     wallet: np.ndarray
     shares: float
     threshold: float
+    deposit_scale: float = 1.
     initial_shares: float = field(init=False)
 
     def __post_init__(self):
@@ -63,9 +77,7 @@ class LiquidityProvider:
 
     def act(self, pool, prices, rng, calibration, cfg, initial_imbalance, previous_fee_yield, confidence=None):
         imbalance = np.abs(pool.balances / pool.balances.sum() - 1 / 3).sum() / 2
-        risk = float(np.abs(prices - 1).max()) + max(0, imbalance - initial_imbalance) * 0.05
-        if confidence is not None:
-            risk += cfg.confidence_lp_weight * float((1 - confidence).max())
+        risk = float(assessed_peg_risk(np.abs(prices - 1), confidence).max()) + max(0, imbalance - initial_imbalance) * 0.05
         draw = rng.random()
         # Rebalance towards a finite risk allocation instead of exiting at a
         # constant fraction every hour for as long as the same shock persists.
@@ -77,7 +89,7 @@ class LiquidityProvider:
         expected_yield = 0.5 * calibration["hourly_fee_yield"] + 0.5 * previous_fee_yield
         if draw < 0.2 and (self.shares < target or (excess_risk == 0 and expected_yield > cfg.lp_required_yield)):
             # Returning LPs still need the correct token mix in their wallets.
-            allowance = .15 * (target - self.shares) / pool.supply if self.shares < target else .002
+            allowance = .15 * (target - self.shares) / pool.supply if self.shares < target else .002 * self.deposit_scale
             ratio = min(float(np.min(self.wallet / pool.balances)), allowance)
             if ratio > 1e-12:
                 amounts = pool.balances * ratio
@@ -91,6 +103,7 @@ class LiquidityProvider:
 class Arbitrageur:
     cash_usd: float
     pending: list = field(default_factory=list)
+    order_scale: float = 1.
 
     @property
     def pending_usd(self):
@@ -114,7 +127,7 @@ class Arbitrageur:
             # Size against total pool value, not the reserve of the input coin:
             # arbitrage must be able to replenish a nearly exhausted input reserve.
             limit = min((self.cash_usd - gas) / (prices[i] * (1 + market.impact)),
-                        float(pool.balances @ prices) * min(0.1, multiplier * 0.02) / prices[i],
+                        float(pool.balances @ prices) * min(0.1, multiplier * 0.02 * self.order_scale) / prices[i],
                         market.remaining / (2.1 * prices[i]))
             if limit <= 1e-6:
                 continue

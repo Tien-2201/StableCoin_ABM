@@ -8,9 +8,9 @@ steps = 240
 enable_confidence = true
 enable_external_market = true
 seed = 42
-holders = 60
-lps = 12
-arbitrageurs = 4
+holders = 1200
+lps = 240
+arbitrageurs = 60
 holder_wealth_ratio = 0.20
 lp_cash_ratio = 0.05
 arb_capital_ratio = 0.02
@@ -27,15 +27,7 @@ recovery_hours = 6
 prior_holder_activity = 0.10
 prior_order_size_ratio = 0.0001
 
-# Hypothetical stress-test coefficients; not estimated from March 2023.
-confidence_holder_weight = 0.03
-confidence_lp_weight = 0.015
-confidence_depeg_scale = 0.05
-confidence_inventory_scale = 0.25
-confidence_settlement_scale_hours = 24.0
-confidence_price_weight = 0.4
-confidence_inventory_weight = 0.3
-confidence_liquidity_weight = 0.2
-confidence_external_weight = 0.1
+# Scenario discount memory, in hours. Test sensitivity; this is not fitted.
+confidence_half_life_hours = 6.0
 external_volume_ratio = 0.02
 external_impact_bps = 20.0

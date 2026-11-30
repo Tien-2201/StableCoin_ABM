@@ -10,8 +10,6 @@ class Scenario:
     token: int = 1
     sell_ratio: float = 0.0
     lp_run: float = 0.0
-    confidence_fall_hours: float = 2.0
-    confidence_recovery_hours: float = 24.0
     arb_multiplier: float = 1.0
     external_access: float = 1.0
     settlement_hours: int = 0
@@ -31,9 +29,8 @@ class Scenario:
                 raise ValueError("Scenario fractions must be in [0, 1]")
         if max(self.lp_run, self.sell_ratio, self.market_discount) >= 1:
             raise ValueError("Sell budget, initial LP withdrawal and market discount must be below 100%")
-        for value in (self.confidence_fall_hours, self.confidence_recovery_hours, self.market_recovery_half_life):
-            if not math.isfinite(value) or value <= 0:
-                raise ValueError("Confidence time constants must be positive")
+        if not math.isfinite(self.market_recovery_half_life) or self.market_recovery_half_life <= 0:
+            raise ValueError("Market recovery half-life must be positive")
         if not math.isfinite(self.arb_multiplier) or self.arb_multiplier < 0:
             raise ValueError("Invalid arbitrage multiplier")
         if self.shock_pool_price is not None and not 0 < self.shock_pool_price < 1:
