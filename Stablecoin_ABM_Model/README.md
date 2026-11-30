@@ -1,98 +1,50 @@
-# Stablecoin ABM: dòng vốn và rủi ro trong Curve 3pool
+# Stablecoin ABM · ba mức sốc
+Mô hình Holder, LP và Arbitrageur mô phỏng giá, số dư và cơ cấu DAI/USDC/USDT trong Curve 3pool. Dữ liệu thật khởi tạo pool và giá tham chiếu/gas; công thức StableSwap giữ nguyên.
 
-Mô hình Python 3.13 gồm Holder, Liquidity Provider và Arbitrageur có ví/vốn hữu hạn, tương tác trực tiếp qua StableSwap. Giao dịch thay đổi số dư pool, giá, phí và quyết định tiếp theo. Dữ liệu lịch sử khởi tạo pool, hiệu chỉnh hoạt động và cung cấp giá thị trường; các trạng thái pool về sau được mô phỏng nội sinh.
-
-## Cấu trúc và chạy nhanh
-
-Giữ thư mục mô hình ở cạnh thư mục dữ liệu hiện có:
-
-```text
-StableCoin/
-├── Stablecoin_ABM_Data_Ready/   # giữ nguyên
-└── Stablecoin_ABM_Model/
-    ├── app.py
-    ├── config.toml
-    ├── app_pages/             # trang chủ, chạy kịch bản, kết quả, dữ liệu
-    ├── abm/
-    └── tests/
-```
-
-PowerShell, từ `Stablecoin_ABM_Model`:
-
+## Chạy ứng dụng
+Từ thư mục mô hình, trong PowerShell:
 ```powershell
-py -3.13 -m venv .venv
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m streamlit run app.py
 ```
+Nếu chưa có môi trường, tạo bằng `py -3.13 -m venv .venv`. Giữ thư mục dữ liệu Stablecoin_ABM_Data_Ready cùng cấp. Streamlit từ 1.67, mặc định localhost:8501.
 
-Mở địa chỉ Streamlit hiển thị, mặc định `http://localhost:8501`. Dùng Streamlit **1.67 trở lên**, tương thích với giao diện đã kiểm thử trong `.venv` hiện tại. Không cần RPC hoặc API key để mô phỏng bằng dữ liệu đã có.
+## Ba kịch bản duy nhất
+| Mức | Mục tiêu USDC giờ 6 (USD) | LP rút theo kịch bản | Chiết khấu ngoài USDC / DAI | Hạn mức ngoài còn | Chờ tiền | Mốc hỗ trợ |
+|---|---:|---:|---:|---:|---:|---:|
+| Nhẹ | 0,97 | 5% | 3% / 1,05% | 85% | 1 giờ | 8 giờ |
+| Vừa | 0,92 | 15% | 8% / 4,8% | 70% | 3 giờ | 24 giờ |
+| Cú sốc mạnh | 0,85 | 30% | 15% / 12,75% | 55% | 6 giờ | 42 giờ |
 
-## Chạy kịch bản và đọc kết quả
+Giờ 0 dùng giá và số dư gốc. Trong 6 giờ đầu, LP rút theo từng bước và mô hình tính lượng bán bổ sung để đưa USDC gần mục tiêu. Nếu giao dịch trong giờ đã đẩy giá xuống thấp hơn mốc đó, giá được giữ theo kết quả giao dịch. Chiết khấu ngoài tăng trong 6 giờ đầu và giảm một nửa mỗi 8 giờ sau mốc hỗ trợ.
 
-1. **Trang chủ & thuật ngữ:** giải thích ba nhóm tác tử; tra cứu chỉ số, ký hiệu, đơn vị, tham số và danh mục preset. Có ô tìm kiếm thuật ngữ.
-2. **Chạy kịch bản:** chọn preset; các thanh depeg, LP run, migration và arbitrage lập tức nạp đúng giá trị. Bật **Cho phép tùy chỉnh cường độ cú sốc** để chỉnh; **Khôi phục bộ tham số gốc** để đặt lại. Có bảng tham số chính xác chuẩn bị chạy.
-3. Chọn **Một kịch bản** hoặc **Nhiều kịch bản**. Chế độ nhiều kịch bản cho phép chọn một nhóm hoặc chọn tất cả; tự thêm baseline một lần. Cùng coin và thời gian sốc, mỗi kịch bản dùng mức sốc riêng của preset. Có thể điều chỉnh thời gian mô phỏng, seed, số lần lặp và hành vi tác tử.
-4. Bấm **Chạy mô hình và đánh giá**. Thanh tiến trình hiển thị số lần hoàn thành; sau khi chạy xong tự chuyển sang **Kết quả & đánh giá**. Chỉ đổi lựa chọn không tự chạy lại mô hình.
-5. Lọc kịch bản, chọn chỉ số và lần chạy cần xem. Biểu đồ so sánh dùng trung bình theo seed; vùng vàng là plateau cú sốc. Bảng biến động hiển thị trung bình/độ lệch chuẩn/min/max; bảng ghép cặp hiển thị Δ = kịch bản − baseline cùng seed.
-6. **Dữ liệu nền:** kiểm tra giá, số dư lịch sử và nguồn gốc dữ liệu; tùy chọn cập nhật giá qua collector gốc.
+## Niềm tin là chỉ số trong mô hình
+Không có kịch bản niềm tin riêng hoặc giá trị niềm tin gán trước cho từng mức. Cả ba mức bắt đầu C=1, dùng chung công thức và trọng số:
+`target = 1 − 0,4×căng thẳng peg − 0,3×tồn kho dư thừa − 0,2×suy giảm thanh khoản − 0,1×hạn chế giao dịch ngoài`.
 
-Các bảng, trục, chú giải và nhật ký có tên tiếng Việt cùng đơn vị. Các tỷ lệ được nhân 100 khi hiển thị (%); CSV gốc giữ tỷ lệ 0–1. LP run một lần khác với tổng LP tự rút sau đó. Áp lực chuyển vốn 0,8 không có nghĩa áp đặt 80% vốn chuyển đi; arbitrage ×3 không bảo đảm volume tăng đúng ba lần.
+Các thành phần chuẩn hóa về [0;1] và được tính trước quyết định mỗi giờ. C giảm nhanh hơn khi rủi ro tăng và hồi phục chậm hơn khi điều kiện cải thiện. Đây là chỉ số đại diện do mô hình tính. C, target và các thành phần được lưu trong `hourly.csv` để kiểm tra.
 
-## Nhận xét tự động sau mỗi lần chạy
+## Sử dụng
+1. Chọn Nhẹ/Vừa/Cú sốc mạnh cho USDC và hai cơ chế, bấm **Chạy mô hình**. Đổi lựa chọn không tự chạy.
+2. Mỗi mức chạy **240 giờ / 241 mốc thời gian**, mặc định 3 seed cùng tham số. Đường kịch bản trên biểu đồ là trung bình các lượt.
+3. Xem hai đường base và kịch bản cho giá và số dư mỗi coin. LP so với số liệu nạp/rút quan sát theo cùng giờ. Arbitrage so với lượt mô phỏng không sốc, ghép theo seed và cấu hình.
+4. Tải ZIP gồm kết quả, base quan sát và các lượt base không sốc. Kết quả lưu tự động tại runtime/scenarios/<study_id>/.
 
-`abm/assessment.py` sinh nhận xét bằng quy tắc xác định từ **số liệu thực sự của kết quả**, gồm thanh khoản, dòng vốn, mất cân bằng, lệch giá, LP, arbitrage, phục hồi và so sánh baseline cùng seed. Hoạt động offline; không cần API hay mô hình ngôn ngữ. Mỗi seed có nhận xét riêng.
+**Bật niềm tin**: áp chỉ số tính toán vào Holder/LP. Tắt thì C=1, chỉ số chẩn đoán vẫn lưu nhưng không tác động hành vi. **Giới hạn thị trường ngoài**: áp cap/impact/chờ tiền; tắt thì venue lý tưởng, vẫn có gas, phí pool và vốn hữu hạn. Hai lựa chọn giữ để đối chiếu, không phải kịch bản riêng.
 
-Thang mô tả theo suy giảm thanh khoản tối đa: dưới 20%; từ 20% đến dưới 50%; từ 50% trở lên. Đây là ngưỡng trình bày, chưa hiệu chỉnh thành xác suất khủng hoảng. Baseline không gán thời gian phục hồi; thiếu chuỗi giờ hậu sốc được ghi **Chưa xác nhận**, không thay bằng 0 giờ. Phục hồi chênh giá không khẳng định thanh khoản đã phục hồi.
+Trang dữ liệu vẫn giữ đầy đủ **696 mốc / 695 giờ**, biểu đồ giá, reserve, swap/LP và gas. Không nén lịch sử thành 240 giờ; dùng đúng 241 timestamp đầu cho mô phỏng. Không sửa dữ liệu nguồn, không ép giá trở về peg.
 
-Giao diện cho tải CSV, `assessment.md`, metadata JSON hoặc ZIP chứa toàn bộ nhận xét và metadata của thí nghiệm. Kết quả giữ trong phiên Streamlit; tải trước khi kết thúc phiên nếu muốn lưu lâu dài.
+## Phục hồi và giới hạn
+Phục hồi: từng mất peg và giữ trong vùng 1 USD ±0,2% ít nhất 6 giờ liên tục đến cuối kỳ. Trung bình chỉ dùng lượt thành công; thất bại để trống, không gán 0. Nhận xét ngắn nêu giá, phục hồi và thay đổi số dư từng coin so trước sốc.
 
-Chạy bằng dòng lệnh:
+Báo giá pool là giá biên quy đổi qua thị trường ngoài. Khi pool mất cân bằng mạnh, báo giá có thể chênh đáng kể so với giá thị trường hoặc giá thực thi của một lệnh lớn. Thay đổi số dư gồm cả swap và hoạt động LP. Cơ chế quy đổi của tổ chức phát hành và PSM của DAI nằm ngoài phạm vi mô hình.
 
+## CLI và kiểm thử
 ```powershell
-.venv\Scripts\python.exe -m abm --scenarios baseline combined --steps 120 --repetitions 3
-.venv\Scripts\python.exe -m abm --scenarios baseline depeg_1pct depeg_5pct depeg_10pct lp_run_20pct lp_run_50pct migration arb_weak arb_strong combined
-.venv\Scripts\python.exe -m unittest discover -s tests -v
+.venv\Scripts\python.exe -X utf8 -m abm --scenarios mild moderate severe --repetitions 3
+.venv\Scripts\python.exe -X utf8 -m abm --scenarios severe --no-confidence --no-external-market
+.venv\Scripts\python.exe -X utf8 -m unittest discover -s tests -v
 ```
+CLI mặc định moderate, --steps chỉ nhận 240. Cùng engine Study/run với UI. Manifest có tham số, cờ, seed và fingerprint code/dữ liệu. Protocol hiện tại là gradual_depeg240_v4.
 
-Kết quả CLI ở `runtime/results/<scenario>_<seed>/`: `hourly.csv`, `transactions.csv`, `metadata.json` và **`assessment.md`**; bảng tổng hợp `comparison.csv`. Chạy lại cùng kịch bản và seed sẽ ghi đè kết quả tương ứng. Để có so sánh trong nhận xét, thêm `baseline` vào danh sách kịch bản. Không coi khoảng min–max giữa các seed là khoảng tin cậy.
-
-## Dữ liệu và cấu hình
-
-`config.toml` là cấu hình mặc định. CLI nhận `--config <file>`. Các đường dẫn tương đối trong cấu hình được tính từ vị trí file cấu hình, kể cả biến môi trường ghi đè:
-
-```powershell
-$env:STABLECOIN_DATA_DIR = 'D:\Research\Stablecoin_ABM_Data_Ready'
-$env:STABLECOIN_RUNTIME_DIR = 'D:\Research\model-runtime'
-```
-
-`.env.example` chỉ là mẫu, không được tự động nạp. Không lưu API key vào code. Không đặt runtime bên trong thư mục dữ liệu.
-
-Mô hình chỉ đọc các cột cần dùng từ `data/abm30/dataset/` và đọc metadata từ `manifest.json`. Cửa sổ cố định lấy từ `model_dataset_window`: **2026-10-31 08:00 UTC đến 2026-11-29 07:00 UTC**, gồm 696 mốc/695 khoảng giờ. Mặc định dùng 72 giờ đầu để hiệu chỉnh, bắt đầu mô phỏng tại mốc 72 và chạy 120 giờ. Điều kiện `start_index + steps < số mốc trạng thái` bảo đảm có mốc cuối cho mỗi khoảng giờ.
-
-Không reset pool theo trạng thái quan sát từng giờ; làm vậy sẽ xóa tác động tích lũy của tác tử. Giá lịch sử được giữ làm thị trường ngoài và cú sốc chỉ là lớp điều chỉnh có thời hạn, sau đó suy giảm theo hàm mũ. Đây là stress counterfactual trên dữ liệu nền, không phải tái hiện chính xác giao dịch lịch sử.
-
-Không sửa, di chuyển hoặc sao chép thư mục dữ liệu. Công thức được nạp trực tiếp từ `abm_data/stableswap.py` tại đường dẫn dữ liệu. Tắt tạo bytecode để tránh sinh `__pycache__` tại nguồn. `runtime/` chỉ được dùng cho cache cập nhật giá và kết quả do mô hình tạo, không được đưa vào ZIP.
-
-## API và cache
-
-Nút **Cập nhật giá qua collector gốc**, hoặc CLI `--refresh-prices`, gọi trực tiếp `Collector.prices()` của dự án dữ liệu. Kế thừa nguyên endpoint, địa chỉ token, request params, giới hạn/chia chunk, ưu tiên DefiLlama/CoinGecko và dung sai ghép mốc của code gốc. Grid lấy đúng cửa sổ metadata, không tự đổi sang ngày hiện tại. Chỉ cập nhật giá cần thiết; không thu thập lại state, logs, LP hoặc dữ liệu không phục vụ mô hình.
-
-Collector chạy trong thư mục tạm thuộc runtime, không ghi vào nguồn. Giá mới hợp lệ được chuẩn hóa UTC và hợp nhất theo `(ts_utc, token)` với cache; API thiếu một phần hoặc lỗi vẫn giữ các hàng hợp lệ đã lưu. Không ghi đè dữ liệu tốt bằng NaN, giá âm hoặc timestamp lỗi. Khi có giá mới hợp lệ, cache hợp nhất được ghi atomically ở `runtime/cache/prices.csv`; nếu toàn bộ API lỗi thì dùng cache hiện có và không tạo bản sao cache mới. Nguồn gốc và trạng thái đi kèm từng hàng. Thiếu giá trong cửa sổ mô phỏng, thiếu gas hoặc thiếu dữ liệu hiệu chỉnh sẽ báo lỗi; không tự thay bằng giá 1 USD hoặc dữ liệu ngẫu nhiên.
-
-Phân loại:
-
-| Nhãn | Ý nghĩa |
-|---|---|
-| REAL | Giá quan sát mới nhận từ API trong lần cập nhật hiện tại |
-| CACHED | Quan sát thật đã lưu; kể cả REAL từ phiên trước khi đọc lại |
-| ESTIMATED | Giá trị nguồn có `derived_*`/`assumed_*`, tham số hiệu chỉnh, vốn và sở thích giả định |
-| SIMULATED | Giá/số dư/giao dịch/chỉ số do mô hình tạo |
-| MISSING | Không có giá trị dùng được; không được ngụy trang thành quan sát |
-
-`origin` giữ chi tiết observed/derived/assumed. `status` mô tả lớp nguồn/truy cập, không biến cache thành bằng chứng xác thực on-chain. Metadata kết quả lưu cửa sổ, trạng thái đầu, tham số, seed, hiệu chỉnh và giả định. Chi phí gas trong bộ dữ liệu có nguồn thống kê `derived_stat`, không phải đo trực tiếp chi phí từng giao dịch mô phỏng.
-
-## Module
-
-`abm/data.py`, `cache.py`, `stable_swap.py`, `agents.py`, `simulation.py`, `metrics.py`, `scenarios.py` là phần mô hình. `assessment.py` sinh đánh giá; `catalog.py` chứa thuật ngữ, tên kịch bản và đơn vị; `ui.py` hỗ trợ giao diện. `app.py` điều hướng tới bốn trang trong `app_pages/`; `.streamlit/config.toml` cấu hình màu sắc và kiểu hiển thị. Xem [MODEL.md](MODEL.md) về công thức, chỉ số và giới hạn; [VALIDATION.md](VALIDATION.md) về kiểm thử thực hiện.
-
-Bộ kiểm thử cần thư mục dữ liệu gốc để chạy kiểm thử tích hợp. Không đóng gói `runtime/`, `.venv/`, `.env` hoặc thư mục dữ liệu khi chia sẻ mã nguồn.
+Nhãn dữ liệu gồm REAL (quan sát mới), CACHED (quan sát đã lưu), ESTIMATED (giả định) và SIMULATED (kết quả mô hình). Cache/API dùng collector gốc và giữ cache hợp lệ khi cập nhật lỗi.

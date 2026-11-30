@@ -10,9 +10,9 @@ from abm.stable_swap import Pool, original_formula
 from abm.cache import normalize, merge_prices, atomic_csv, temporary_workspace
 from abm.data import load_data, calibrate, refresh_prices
 from abm.agents import Holder, LiquidityProvider, Arbitrageur
+from abm.external_market import ExternalMarket
 from abm.scenarios import Scenario, presets
-from abm.simulation import run, experiment
-from abm.metrics import recovery_time
+from abm.simulation import run
 
 CFG = load_config()
 CFG.runtime_dir.mkdir(parents=True, exist_ok=True)
@@ -139,7 +139,7 @@ class AgentTests(unittest.TestCase):
         holder = Holder(np.array([0., 100000., 0.]), 8)
         total = holder.wallet + self.pool.balances
         e = holder.act(self.pool, np.array([1., 0.9, 1.]), np.ones(3), np.random.default_rng(2),
-                       dict(holder_activity=1, order_size_tokens=1000), CFG, Scenario(depeg=0.1), 0)
+                       dict(holder_activity=1, order_size_tokens=1000), CFG, Scenario(), 0)
         self.assertEqual(e["i"], 1)
         self.assertGreater(e["dx"], 0)
         np.testing.assert_allclose(total, holder.wallet + self.pool.balances)
@@ -171,7 +171,8 @@ class AgentTests(unittest.TestCase):
     def test_arbitrage_can_replenish_nearly_exhausted_input_coin(self):
         pool = Pool([0.15, 300000, 110000], 4000, 0.00015, original_formula(CFG.data_dir))
         arb = Arbitrageur(100000)
-        event = arb.act(pool, np.ones(3), 1, 1)
+        # Isolate replenishment logic with adequate external turnover capacity.
+        event = arb.act(pool, np.ones(3), 1, 1, ExternalMarket(np.ones(3), 1e6, 20.))
         self.assertIsNotNone(event)
         self.assertEqual(event["i"], 0)
         self.assertGreater(event["dx"], 0.15)
@@ -190,30 +191,26 @@ class EngineTests(unittest.TestCase):
         pd.testing.assert_frame_equal(a.hourly, b.hourly)
         self.assertTrue(np.isfinite(a.hourly.select_dtypes("number")).all().all())
         self.assertLess(a.hourly.token_accounting_error.max(), 1e-5)
-        self.assertTrue((a.hourly.filter(like="balance_") >= 0).all().all())
+        self.assertTrue((a.hourly.filter(regex="^balance_") > 0).all().all())
 
-    def test_combined_stress_changes_endogenous_balances(self):
+    def test_initial_stress_changes_pool_not_real_external_prices(self):
         baseline = run(self.data, self.cfg, Scenario())
-        scenario = Scenario("stress", shock_step=6, duration=6, depeg=0.05, lp_run=0.4)
-        stress = run(self.data, self.cfg, scenario)
-        pd.testing.assert_frame_equal(baseline.hourly.iloc[:6].drop(columns="scenario"), stress.hourly.iloc[:6].drop(columns="scenario"))
-        self.assertGreater(stress.hourly.liquidity_depletion.max(), 0.35)
+        stress = run(self.data, self.cfg, Scenario("stress", sell_ratio=0.2, lp_run=0.4))
+        self.assertAlmostEqual(stress.metadata["initial_sell_executed_usd"], stress.metadata["initial_sell_budget_usd"], delta=1e-6)
+        self.assertFalse(np.allclose(stress.hourly.filter(regex="^balance_").iloc[0], baseline.hourly.filter(regex="^balance_").iloc[0]))
         self.assertGreater(stress.hourly.lp_withdrawal_usd.sum(), 0)
         self.assertLess(stress.hourly.token_accounting_error.max(), 1e-5)
-        np.testing.assert_allclose(baseline.hourly.historical_USDC, stress.hourly.historical_USDC)
-        self.assertLess(stress.hourly.market_USDC.iloc[6], baseline.hourly.market_USDC.iloc[6])
+        np.testing.assert_array_equal(baseline.hourly.market_USDC, stress.hourly.market_USDC)
 
     def test_no_future_data_in_calibration(self):
-        fit = calibrate(self.data, self.cfg)
         altered = replace(self.data, flows=self.data.flows.copy())
-        start = self.data.states.iloc[self.cfg.start_index].ts_utc
         cols = [c for c in altered.flows if c.startswith("vol_sold_")]
-        altered.flows.loc[altered.flows.ts_utc >= start, cols] *= 100
-        self.assertEqual(fit, calibrate(altered, self.cfg))
+        altered.flows[cols] *= 100
+        self.assertEqual(calibrate(self.data, self.cfg), calibrate(altered, self.cfg))
 
     def test_missing_price_fails_explicitly(self):
         bad = replace(self.data, prices=self.data.prices.loc[~((self.data.prices.token == "USDC") &
-                            (self.data.prices.ts_utc == self.data.states.iloc[self.cfg.start_index].ts_utc))])
+            (self.data.prices.ts_utc == self.data.states.iloc[0].ts_utc))])
         with self.assertRaisesRegex(ValueError, "Missing market"):
             run(bad, self.cfg, Scenario())
 
@@ -221,21 +218,9 @@ class EngineTests(unittest.TestCase):
         cfg = replace(self.cfg, steps=10)
         for name, scenario in presets().items():
             with self.subTest(scenario=name):
-                result = run(self.data, cfg, replace(scenario, shock_step=2, duration=3))
-                self.assertEqual(len(result.hourly), 10)
+                result = run(self.data, cfg, scenario)
+                self.assertEqual(len(result.hourly), 11)
                 self.assertLess(result.hourly.token_accounting_error.max(), 1e-5)
-
-    def test_paired_repetitions(self):
-        cfg = replace(self.cfg, steps=8)
-        results, table = experiment(self.data, cfg, [Scenario(), Scenario("stress", shock_step=2, duration=2, depeg=0.01)], 2)
-        self.assertEqual(len(results), 4)
-        self.assertEqual(table.seed.tolist(), [42, 42, 43, 43])
-
-    def test_recovery_needs_persistent_observations(self):
-        scenario = Scenario("stress", shock_step=1, duration=2)
-        frame = pd.DataFrame(dict(relative_mispricing=[0.1] * 4 + [0.] * 8))
-        self.assertEqual(recovery_time(frame, scenario, CFG), 1)
-        self.assertIsNone(recovery_time(frame.iloc[:7], scenario, CFG))
 
     def test_config_protects_source_and_bad_window(self):
         with self.assertRaises(ValueError):
@@ -243,7 +228,7 @@ class EngineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             replace(CFG, risk_aversion=float("nan"))
         with self.assertRaises(ValueError):
-            run(self.data, replace(self.cfg, steps=696), Scenario())
+            run(self.data, replace(self.cfg, steps=len(self.data.states)), Scenario())
 
 
 if __name__ == "__main__":

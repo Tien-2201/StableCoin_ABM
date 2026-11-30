@@ -3,8 +3,10 @@ data_dir = "../Stablecoin_ABM_Data_Ready"
 runtime_dir = "runtime"
 
 [model]
-start_index = 72
-steps = 120
+start_index = 0
+steps = 240
+enable_confidence = true
+enable_external_market = true
 seed = 42
 holders = 60
 lps = 12
@@ -19,3 +21,21 @@ lp_required_yield = 0.000001
 arb_gas_multiplier = 2.0
 recovery_tolerance = 0.002
 recovery_hours = 6
+
+# Priors ESTIMATED used only when recovery research starts at the first data point.
+# No future observations are used as pre-window calibration.
+prior_holder_activity = 0.10
+prior_order_size_ratio = 0.0001
+
+# Hypothetical stress-test coefficients; not estimated from March 2023.
+confidence_holder_weight = 0.03
+confidence_lp_weight = 0.015
+confidence_depeg_scale = 0.05
+confidence_inventory_scale = 0.25
+confidence_settlement_scale_hours = 24.0
+confidence_price_weight = 0.4
+confidence_inventory_weight = 0.3
+confidence_liquidity_weight = 0.2
+confidence_external_weight = 0.1
+external_volume_ratio = 0.02
+external_impact_bps = 20.0

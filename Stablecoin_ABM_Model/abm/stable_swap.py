@@ -36,7 +36,7 @@ class Pool:
         return dy
 
     def mid(self, i, j):
-        h = max(1e-8, self.balances[i] * 1e-6)
+        h = self.balances[i] * 1e-6
         return self.quote(i, j, h, fee=False) / h
 
     def swap(self, i, j, dx):

@@ -9,9 +9,9 @@ st.caption("Từ dữ liệu lịch sử đến thí nghiệm dòng vốn và la
 with st.container(border=True):
     st.markdown("### Câu hỏi nghiên cứu")
     st.markdown("Khi một stablecoin mất peg, Holder chuyển sang coin khác, LP rút thanh khoản và Arbitrageur giao dịch, số dư pool, dòng vốn và giá thay đổi ra sao?")
-    st.markdown("Dữ liệu thật khởi tạo pool và hiệu chỉnh hoạt động. Sau đó các tác tử thay đổi pool qua từng giao dịch; cú sốc được áp lên nền giá lịch sử.")
-    if st.button("Bắt đầu chọn kịch bản", type="primary", icon=":material/play_arrow:"):
-        st.switch_page("app_pages/experiment.py")
+    st.markdown("Giá và số dư giờ 0 lấy từ dữ liệu gốc. Sốc bán, LP rút và chiết khấu do lo ngại quy đổi tăng dần qua 6 giờ đầu. Sau mốc hỗ trợ, chiết khấu giảm dần.")
+    if st.button("Chọn kịch bản và chạy mô hình 240 giờ", type="primary", icon=":material/science:"):
+        st.switch_page("app_pages/recovery.py")
 for col, title, text in zip(st.columns(3),
     [":material/person: Holder", ":material/water_drop: LP", ":material/swap_horiz: Arbitrageur"],
     ["Người nắm giữ token. Chọn giữ hoặc đổi coin theo động lượng giá, lệch peg và mức ngại rủi ro; bị giới hạn bởi số dư ví.",
@@ -43,6 +43,8 @@ else:
     st.subheader("StableSwap và cách vận hành")
     st.latex(r"A n\sum_i x_i + D = A n D + \frac{D^{n+1}}{n^n\prod_i x_i}")
     st.markdown("**DEX** là sàn phi tập trung. **Pool** là bể token dùng để đổi tài sản. **AMM** là cơ chế định giá tự động. **Peg** là mức neo mục tiêu 1 USD. **TVL** là tổng giá trị tài sản trong pool.")
-    st.markdown("Mỗi giờ: áp giá nền và cú sốc → Holder giao dịch → LP quyết định gửi/rút → Arbitrageur sửa chênh giá → kiểm tra kế toán. LP run một lần xảy ra trước các nhóm tác tử tại giờ sốc.")
+    st.markdown("Giá USDC hướng đến 0,97, 0,92 hoặc 0,85 USD vào giờ 6. Sau đó, giá và số dư tiếp tục thay đổi theo hành vi Holder, LP và Arbitrageur.")
+    st.markdown("**Niềm tin C [0;1]** là chỉ số tính trong từng lượt, chung một công thức cho ba mức Nhẹ/Vừa/Cú sốc mạnh. Tất cả coin bắt đầu C=1. Mục tiêu niềm tin = 1 − 0,4×căng thẳng giá − 0,3×tồn kho dư thừa − 0,2×suy giảm thanh khoản − 0,1×hạn chế giao dịch ngoài. Các thành phần được chuẩn hóa về [0;1]; C giảm/phục hồi có độ trễ. Trọng số là giả định, không phải xác suất hay tâm lý đo được. Holder/LP phản ứng theo C; arbitrage chịu điều kiện giao dịch riêng.")
+    st.caption("Tham số stress test là ESTIMATED; chưa tái hiện/hiệu chỉnh tháng 3/2023. Thị trường ngoài có hạn mức và chi phí thực thi nhưng chưa có giá ngoài nội sinh hoặc mô hình đổi trả issuer/PSM DAI.")
     st.markdown("**CACHED:** quan sát thật đã lưu. **REAL:** giá vừa nhận từ API. **ESTIMATED:** ước lượng/giả định. **SIMULATED:** kết quả mô hình. Không lấy dữ liệu mô phỏng thay thế quan sát thiếu.")
-    st.warning("Pool USD dùng DAI ngoài thị trường làm neo; thị trường ngoài không nhận tác động ngược từ pool. Quy tắc LP và vốn tác tử là giả định. Đây là thí nghiệm cơ chế, chưa phải công cụ dự báo đã kiểm định.")
+    st.info("Giá mỗi coin trong pool được quy đổi qua hai coin còn lại theo giá tham chiếu của kịch bản. Mức chiết khấu, lan truyền từ USDC sang DAI, quy tắc LP và vốn tác tử là giả định của thí nghiệm.")

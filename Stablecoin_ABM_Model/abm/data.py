@@ -44,7 +44,7 @@ def load_data(cfg):
     for name, (filename, keys, numeric) in definitions.items():
         headers = pd.read_csv(ds / filename, nrows=0).columns
         if name == "flows":
-            columns = [c for c in headers if c in ("ts_utc", "origin") or c.startswith(("n_", "vol_sold_"))]
+            columns = [c for c in headers if c in ("ts_utc", "origin", "origin_lp") or c.startswith(("n_", "vol_sold_", "vol_bought_", "lp_"))]
         else:
             columns = list(dict.fromkeys(keys + numeric + [c for c in ("origin", "source", "A_origin", "swap_fee_origin_3pool") if c in headers]))
         raw = pd.read_csv(ds / filename, usecols=columns)
@@ -121,6 +121,14 @@ def refresh_prices(cfg, dataset):
 def calibrate(dataset, cfg):
     """Fit activity and order size on observations strictly BEFORE simulation start."""
     start = dataset.states.iloc[cfg.start_index].ts_utc
+    if cfg.start_index == 0:
+        initial = dataset.states.iloc[0]
+        size = float(initial[[f"bal_{t}" for t in TOKENS]].sum()) * cfg.prior_order_size_ratio
+        return dict(order_size_tokens=size, holder_activity=cfg.prior_holder_activity,
+                    hourly_fee_yield=size * cfg.holders * cfg.prior_holder_activity * initial.fee_rate /
+                                     float(initial[[f"bal_{t}" for t in TOKENS]].sum()),
+                    calibration_hours=0, calibration_end=None, status="ESTIMATED",
+                    method="Explicit initial-state priors; no pre-window observations and no future flows used")
     flows = dataset.flows.loc[(dataset.flows.ts_utc < start) & (dataset.flows.ts_utc >= start - pd.Timedelta(72, unit="h"))]
     flows = flows.loc[flows.origin.astype(str).str.startswith("observed")]
     count_cols = [c for c in flows if c.startswith("n_")]

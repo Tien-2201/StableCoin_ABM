@@ -1,16 +1,8 @@
 """Vietnamese scenario descriptions and metric definitions shared by the UI/reports."""
 SCENARIOS = {
-    "baseline": ("Cơ sở · không có cú sốc", "Quan sát hoạt động tự nhiên của tác tử trên cùng dữ liệu lịch sử."),
-    "depeg_1pct": ("Mất peg nhẹ · 1%", "Giá coin chịu sốc giảm 1% so với giá lịch sử; LP và Holder tự phản ứng."),
-    "depeg_5pct": ("Mất peg vừa · 5%", "Giá coin chịu sốc giảm 5%; theo dõi dòng vốn và phản ứng rút LP."),
-    "depeg_10pct": ("Mất peg mạnh · 10%", "Giá coin chịu sốc giảm 10%; kiểm tra khả năng cân bằng giá của arbitrage."),
-    "migration": ("Holder chuyển vốn", "Tăng áp lực rời coin chịu sốc, không áp đặt mất peg hay rút LP đồng loạt."),
-    "lp_run_20pct": ("LP rút đồng loạt · 20%", "Mỗi LP rút 20% cổ phần đang sở hữu một lần tại thời điểm sốc."),
-    "lp_run_50pct": ("LP rút đồng loạt · 50%", "Mỗi LP rút 50% cổ phần; quan sát pool mỏng hơn ảnh hưởng tới trượt giá."),
-    "arb_strong": ("Arbitrage tăng cường · ×3", "Tăng trần cỡ lệnh arbitrage; vẫn bị giới hạn bởi vốn và lợi nhuận sau gas."),
-    "arb_weak": ("Arbitrage suy giảm · ×0,1", "Giảm trần cỡ lệnh arbitrage trong thời gian sốc; theo dõi chênh giá còn lại."),
-    "combined": ("Cú sốc kết hợp", "Mất peg 5%, LP rút 40%, áp lực chuyển vốn 0,6 và arbitrage ×0,25."),
-    "custom": ("Kịch bản tùy chỉnh", "Bộ tham số được chỉnh trực tiếp từ kịch bản đã chọn."),
+    "mild": ("Nhẹ", "Lo ngại quy đổi ngắn hạn. Một phần nhỏ LP rút và tiền giao dịch chậm về trong một giờ."),
+    "moderate": ("Vừa", "Lo ngại kéo dài một ngày. Nhiều LP rút, hạn mức ngoài giảm và tiền giao dịch chờ ba giờ."),
+    "severe": ("Cú sốc mạnh", "Sự cố kiểu SVB. LP rút mạnh, khả năng giao dịch ngoài giảm và tiền giao dịch chờ sáu giờ."),
 }
 
 
@@ -20,12 +12,16 @@ def scenario_label(name):
 
 # key -> readable label, unit, explanation. Percentages stored as fractions in engine.
 METRICS = {
+    "confidence": ("Niềm tin tính toán theo coin · C", "[0;1]", "Chỉ số tổng hợp lệch peg, tỷ trọng token dư thừa, mất thanh khoản và khả năng giao dịch ngoài; có độ trễ. Chung một công thức cho ba mức sốc; không gán trước C theo kịch bản, không phải tâm lý quan sát hay xác suất vỡ nợ."),
+    "external_capacity_usd": ("Hạn mức giao dịch ngoài", "USD/giờ", "Ngân sách turnover chung của cả nhóm arbitrage; cộng cả chân mua và bán. Không phải khối lượng một chiều."),
+    "arb_pending_usd": ("Vốn chờ thanh toán", "USD", "Khoản phải thu từ lệnh bán ngoài đã khớp, chưa về tiền; không được dùng lại trước giờ đáo hạn."),
+    "arb_gap_reduction_bps": ("Giảm chênh giá do arbitrage", "bps/giờ", "Chênh giá lớn nhất với giá ngoài ngay trước trừ ngay sau nhóm arbitrage. Dương là thu hẹp, âm là tăng. Không phải tác động cân bằng dài hạn."),
     "pool_tvl_usd": ("Giá trị tài sản trong pool · TVL", "USD", "Tổng số dư token nhân giá ngoài thị trường. Có cả tác động giao dịch và tái định giá."),
     "net_capital_flow_usd": ("Dòng vốn ròng mỗi giờ · NCF", "USD", "Delta số dư token nhân giá tại giờ đó. Dương: vốn vào pool; âm: vốn ra. Không tính lãi/lỗ do tái định giá."),
     "cumulative_net_flow_usd": ("Dòng vốn ròng lũy kế · ΣNCF", "USD", "Tổng dòng vốn ròng kể từ đầu mô phỏng; không đồng nhất với thay đổi TVL."),
     "pool_imbalance": ("Mức mất cân bằng tài sản · I", "%", "0,5 × tổng |tỷ trọng token − 1/3|. Pool ba coin có I từ 0 đến 66,67%; dùng số lượng token, không dùng tỷ trọng USD."),
     "liquidity_depletion": ("Suy giảm thanh khoản · LD", "%", "1 − số dư hiện tại định giá theo giá đầu / TVL đầu. Dương: suy giảm; âm: pool tăng. Tách ảnh hưởng thay đổi giá ngoài."),
-    "price_deviation": ("Lệch giá pool khỏi peg · PD", "%", "Max |giá pool USD − 1|. Giá pool dùng DAI bên ngoài làm neo, không phải giá oracle độc lập."),
+    "price_deviation": ("Lệch giá pool khỏi peg · PD", "%", "Max |giá pool USD − 1|. Mỗi coin dùng hai báo giá quy đổi đối xứng theo giá ngoài lịch sử. Không phải oracle USD độc lập."),
     "relative_mispricing": ("Chênh giá pool với thị trường · MP", "%", "Max |giá pool / giá ngoài − 1|. Đây là chỉ số dùng kiểm tra phục hồi chênh giá."),
     "mean_slippage_bps": ("Trượt giá và phí swap · S", "bps", "Chi phí lệnh đã khớp so với giá biên, gồm phí pool; không gồm gas. 1 bps = 0,01%; giờ không có swap được ghi 0."),
     "lp_withdrawal_usd": ("Giá trị LP rút mỗi giờ · W", "USD", "Giá trị rút gộp trong giờ; token được chuyển vào ví LP, không bị xóa."),
@@ -37,16 +33,18 @@ METRICS = {
 }
 
 PARAMETERS = [
-    ("Depeg", "Mất peg (%)", "Giảm giá so với giá lịch sử của coin chịu sốc; không thay toàn bộ chuỗi giá nền."),
+    ("Shock pool price", "Giá USDC mục tiêu cuối giai đoạn tăng sốc (USD)", "Giờ 0 lấy giá gốc. Lượng bán qua StableSwap tăng áp lực trong các giờ đầu; sau giai đoạn này giá diễn biến theo các tác tử."),
     ("LP run", "Rút đồng loạt (%)", "Phần cổ phần mỗi LP rút đúng một lần tại giờ bắt đầu sốc. Sau đó LP vẫn có thể tự rút thêm."),
-    ("Migration", "Áp lực chuyển vốn [0; 1]", "Mức phạt utility của coin chịu sốc; 0,8 không có nghĩa chắc chắn 80% vốn sẽ chuyển."),
+    ("Confidence", "Chỉ số niềm tin tính toán [0;1]", "Bắt đầu từ 1 cho cả ba coin. Mỗi giờ tính mục tiêu từ giá, tồn kho, thanh khoản và điều kiện ngoài trước quyết định tác tử; không có kịch bản niềm tin riêng."),
     ("Arb multiplier", "Hệ số arbitrage (×)", "Nhân trần cỡ lệnh; ×3 không bảo đảm khối lượng hay lợi nhuận tăng đúng ba lần."),
-    ("Shock step / duration", "Giờ bắt đầu / số giờ sốc", "Chỉ số giờ tính từ đầu mô phỏng. Sau plateau, depeg giảm dần theo hàm mũ."),
-    ("Decay", "Hằng số suy giảm (giờ)", "Sau mỗi decay giờ của phần đuôi, cường độ depeg còn khoảng 36,8% mức trước đó."),
+    ("Duration", "Thời gian điều kiện bất lợi", "Trong thời gian này hạn chế thị trường và độ trễ được duy trì. Sau đó venue bình thường trở lại; niềm tin vẫn tính từ trạng thái pool, không đặt lại giá hoặc niềm tin."),
+    ("Confidence recovery", "Hằng số thời gian niềm tin", "Mặc định 24 giờ: sau 24 giờ khép khoảng 63% chênh lệch với mục tiêu nếu không có tác động giá mới; không phải bắt buộc giá phục hồi sau 24 giờ."),
+    ("External access", "Khả năng tiếp cận thị trường ngoài", "Nhân hạn mức turnover theo giờ; 0 là không khớp arbitrage với venue ngoài, không phải tuyên bố mọi sàn đều ngừng giao dịch."),
+    ("Settlement", "Độ trễ tiền về · giờ", "Lệnh bán đã khớp nhưng tiền bị giữ đến hạn. Không giả lập đầy đủ đổi trả với tổ chức phát hành."),
     ("Seed", "Hạt giống ngẫu nhiên", "Cùng seed và cấu hình tái lập cùng kết quả; tăng số lần lặp để khảo sát biến động."),
     ("A", "Hệ số khuếch đại StableSwap", "Lấy từ quan sát ban đầu. Theo code nguồn Ann = A × n; A lớn làm đường giá phẳng hơn quanh cân bằng."),
     ("Fee", "Phí giao dịch", "Lấy từ dữ liệu đầu, tính trên lượng token đầu ra; là tỷ lệ, ví dụ 0,00015 = 0,015%."),
-    ("Recovery", "Thời gian phục hồi (giờ)", "Từ cuối plateau đến đầu chuỗi giờ có MP ≤ ngưỡng. Không đồng nghĩa thanh khoản đã quay lại."),
+    ("Recovery", "Thời gian phục hồi (giờ)", "Từ lần mất peg đầu đến giai đoạn cuối cùng trong vùng 1 USD ± tolerance, giữ ít nhất H giờ đến giờ 240. Không đồng nghĩa thanh khoản đã quay lại."),
     ("Censored", "Chưa đủ bằng chứng phục hồi", "Không có đủ chuỗi giờ đạt ngưỡng trong thời gian quan sát; không được thay bằng 0 giờ."),
     ("pp / bps", "Điểm phần trăm / điểm cơ bản", "Từ 20% lên 25% là +5 điểm phần trăm (đpt). 100 bps = 1 điểm phần trăm."),
 ]
