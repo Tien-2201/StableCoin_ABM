@@ -40,7 +40,7 @@ def run(dataset, cfg, scenario):
         raise ValueError("Selected run needs an initial state and one endpoint for every hourly interval")
     chosen = dataset.states.iloc[cfg.start_index:cfg.start_index + cfg.steps + 1].copy()
     times = pd.DatetimeIndex(chosen.ts_utc)
-    if not (np.diff(times.asi8) == 3_600_000_000_000).all():
+    if not ((times[1:] - times[:-1]) == np.timedelta64(1, "h")).all():
         raise ValueError("Non-contiguous state grid; choose a complete window")
     market = dataset.market(times)
     historical = market.to_numpy(dtype=float)

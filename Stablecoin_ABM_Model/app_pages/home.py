@@ -2,7 +2,7 @@ import pandas as pd
 import streamlit as st
 from abm.catalog import METRICS, PARAMETERS, SCENARIOS
 from abm.scenarios import presets
-from abm.ui import parameter_table
+from abm.ui import parameter_table, dataframe
 
 st.title("Giới thiệu về mô hình", icon=":material/menu_book:")
 st.caption("Từ dữ liệu lịch sử đến thí nghiệm dòng vốn và lan truyền rủi ro trong Curve 3pool.")
@@ -28,15 +28,15 @@ if section == "Chỉ số kết quả":
     frame = pd.DataFrame([{"Chỉ số / ký hiệu": v[0], "Đơn vị hiển thị": v[1], "Ý nghĩa và lưu ý": v[2]} for v in METRICS.values()])
     if query:
         frame = frame.loc[frame.apply(lambda row: query.casefold() in " ".join(row).casefold(), axis=1)]
-    st.dataframe(frame, hide_index=True, alt="Từ điển các chỉ số mô phỏng và đơn vị")
+    dataframe(frame, hide_index=True, alt="Từ điển các chỉ số mô phỏng và đơn vị")
     st.info("Dấu dương của dòng vốn là tiền vào pool; dấu âm là ra pool. 0,05 trong CSV tỷ lệ tương ứng 5% trên biểu đồ. Chênh lệch từ 20% đến 25% là +5 điểm phần trăm.")
 elif section == "Tham số kịch bản":
     st.subheader("Bảng 2 · Tham số dùng xây dựng kịch bản")
-    st.dataframe(pd.DataFrame(PARAMETERS, columns=["Thuật ngữ", "Tên hiển thị / đơn vị", "Cách hiểu"]), hide_index=True,
+    dataframe(pd.DataFrame(PARAMETERS, columns=["Thuật ngữ", "Tên hiển thị / đơn vị", "Cách hiểu"]), hide_index=True,
                  alt="Ý nghĩa tham số mất peg, LP, arbitrage, seed và phục hồi")
 elif section == "Danh mục kịch bản":
     st.subheader("Bảng 3 · Bộ kịch bản có sẵn")
-    st.dataframe(parameter_table(list(presets().values())), hide_index=True, alt="Các bộ tham số kịch bản có sẵn")
+    dataframe(parameter_table(list(presets().values())), hide_index=True, alt="Các bộ tham số kịch bản có sẵn")
     for key in presets():
         st.markdown(f"**{SCENARIOS[key][0]}** — {SCENARIOS[key][1]}")
 else:

@@ -193,6 +193,26 @@ class EngineTests(unittest.TestCase):
         self.assertLess(a.hourly.token_accounting_error.max(), 1e-5)
         self.assertTrue((a.hourly.filter(regex="^balance_") > 0).all().all())
 
+    def test_hourly_grid_accepts_all_timestamp_resolutions(self):
+        cfg = replace(self.cfg, steps=2)
+        reference = None
+        for unit in ("s", "ms", "us", "ns"):
+            with self.subTest(unit=unit):
+                states = self.data.states.copy()
+                states["ts_utc"] = states.ts_utc.dt.as_unit(unit)
+                result = run(replace(self.data, states=states), cfg, Scenario())
+                values = result.hourly.select_dtypes("number")
+                if reference is None:
+                    reference = values
+                else:
+                    pd.testing.assert_frame_equal(reference, values)
+
+    def test_non_hourly_state_grid_is_rejected(self):
+        states = self.data.states.copy()
+        states.loc[1, "ts_utc"] += pd.Timedelta(minutes=1)
+        with self.assertRaisesRegex(ValueError, "Non-contiguous"):
+            run(replace(self.data, states=states), self.cfg, Scenario())
+
     def test_initial_stress_changes_pool_not_real_external_prices(self):
         baseline = run(self.data, self.cfg, Scenario())
         stress = run(self.data, self.cfg, Scenario("stress", sell_ratio=0.2, lp_run=0.4))

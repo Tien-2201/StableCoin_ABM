@@ -7,7 +7,9 @@ Từ thư mục mô hình, trong PowerShell:
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m streamlit run app.py
 ```
-Nếu chưa có môi trường, tạo bằng `py -3.13 -m venv .venv`. Giữ thư mục dữ liệu Stablecoin_ABM_Data_Ready cùng cấp. Streamlit từ 1.67, mặc định localhost:8501.
+Nếu chưa có môi trường, tạo bằng `py -3.13 -m venv .venv`. Giữ thư mục dữ liệu Stablecoin_ABM_Data_Ready cùng cấp. Streamlit từ 1.64, mặc định localhost:8501.
+
+Dùng đúng Python trong `.venv` khi chạy ứng dụng và kiểm thử để tránh dùng nhầm bộ thư viện của Python hệ thống.
 
 ## Cơ cấu tác tử
 
@@ -34,6 +36,8 @@ Holder và LP dùng `max(|giá_pool − 1|, 1 − C)` cho phần rủi ro giá. 
 2. Mỗi mức chạy **240 giờ / 241 mốc thời gian**, mặc định 3 seed cùng tham số. Đường kịch bản trên biểu đồ là trung bình các lượt.
 3. Xem hai đường base và kịch bản cho giá và số dư mỗi coin. LP so với số liệu nạp/rút quan sát theo cùng giờ. Arbitrage so với lượt mô phỏng không sốc, ghép theo seed và cấu hình.
 4. Tải ZIP gồm kết quả, base quan sát và các lượt base không sốc. Kết quả lưu tự động tại runtime/scenarios/<study_id>/.
+
+Tab **Thanh khoản** hiển thị biến động từ giờ 0 đến giờ 240 theo tỷ lệ giá trị dự trữ so với ban đầu, dùng giá cố định tại giờ 0. Biểu đồ so sánh trung bình kịch bản với base mô phỏng không sốc cùng seed và cấu hình. Hai chỉ số cho biết trung bình mức suy giảm tối đa từng lượt và thay đổi cuối kỳ; có bảng từng giờ và nút tải CSV. Mức 100% là quy mô ban đầu, dưới 100% là giảm, trên 100% là tăng. Chỉ số gồm tác động của swap và LP, chưa đo đầy đủ khả năng thực thi lệnh hoặc mất cân bằng từng coin.
 
 **Bật niềm tin**: áp chỉ số tính toán vào Holder/LP. Tắt thì C=1, chỉ số chẩn đoán vẫn lưu nhưng không tác động hành vi. **Giới hạn thị trường ngoài**: áp cap/impact/chờ tiền; tắt thì venue lý tưởng, vẫn có gas, phí pool và vốn hữu hạn. Hai lựa chọn giữ để đối chiếu, không phải kịch bản riêng.
 

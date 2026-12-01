@@ -1,4 +1,5 @@
 """Shared data access and session state for the single scenario workflow."""
+from inspect import signature
 import pandas as pd
 import streamlit as st
 from .config import load_config
@@ -6,6 +7,22 @@ from .data import load_data
 from .catalog import scenario_label
 from .recovery import PROTOCOL
 from .scenarios import presets
+
+
+def dataframe(data, *, alt, **kwargs):
+    """Keep table descriptions on Streamlit versions that support them."""
+    if "alt" in signature(st.dataframe).parameters:
+        kwargs["alt"] = alt
+    return st.dataframe(data, **kwargs)
+
+
+def altair_chart(chart, *, alt, **kwargs):
+    """Use Vega's description when Streamlit has no chart alt parameter."""
+    if "alt" in signature(st.altair_chart).parameters:
+        kwargs["alt"] = alt
+    else:
+        chart = chart.properties(description=alt)
+    return st.altair_chart(chart, **kwargs)
 
 
 def initialize():

@@ -5,12 +5,9 @@ from abm.ui import initialize
 st.set_page_config(page_title="Stablecoin lab · Curve 3pool", page_icon=":material/account_balance:", layout="wide")
 initialize()
 page = st.navigation([
-    st.Page("app_pages/home.py", title="Trang chủ & thuật ngữ", icon=":material/menu_book:", default=True,
-            help="Giải thích tác tử, kịch bản, tham số, chỉ số và cách đọc kết quả."),
-    st.Page("app_pages/recovery.py", title="Chạy kịch bản · 240 giờ", icon=":material/science:",
-            help="Chạy kịch bản đã chọn; xem giá, token trong pool và thời gian phục hồi trung bình."),
-    st.Page("app_pages/data.py", title="Dữ liệu nền", icon=":material/database:",
-            help="Xem biểu đồ đủ 695 giờ dữ liệu gốc, nguồn gốc và cập nhật giá qua collector gốc."),
+    st.Page("app_pages/home.py", title="Trang chủ & thuật ngữ", icon=":material/menu_book:", default=True),
+    st.Page("app_pages/recovery.py", title="Chạy kịch bản · 240 giờ", icon=":material/science:"),
+    st.Page("app_pages/data.py", title="Dữ liệu nền", icon=":material/database:"),
 ], position="top")
 with st.sidebar:
     st.header("Stablecoin lab", anchor=False)
